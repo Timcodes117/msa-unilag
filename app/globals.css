@@ -1,26 +1,135 @@
 @import "tailwindcss";
 
+/*
+ * MSA brand: navy mark, gold bar, ice-blue wash — taken from the official
+ * logo and student graphics. Page canvas stays white.
+ */
 :root {
+  --canvas: #ffffff;
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #374151;
+  --muted: #eef4fb;
+  --muted-foreground: #4b5563;
+  --border: #d5e4f2;
+  --ink: #041e54;
+  --ink-foreground: #ffffff;
+  --peach: #f0a020;
+  --peach-strong: #9a3412;
+  --peach-soft: #fff4de;
+  --wash: #f4f6fb;
+  --cta: #b45309;
+  --cream: #e8f2fc;
+  --sage: #dceef5;
+  --navy: #03163a;
+  --blue: #1b4fbf;
 }
 
 @theme inline {
+  --color-canvas: var(--canvas);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
+  --color-peach: var(--peach);
+  --color-peach-strong: var(--peach-strong);
+  --color-peach-soft: var(--peach-soft);
+  --color-wash: var(--wash);
+  --color-cta: var(--cta);
+  --color-cream: var(--cream);
+  --color-sage: var(--sage);
+  --color-navy: var(--navy);
+  --color-blue: var(--blue);
+  --color-brand: var(--ink);
+  --color-brand-foreground: var(--ink-foreground);
+  --color-brand-soft: var(--muted);
   --font-sans: var(--font-geist-sans);
+  --font-display: var(--font-inter-tight);
   --font-mono: var(--font-geist-mono);
+  --shadow-card: 0 12px 40px rgba(4, 30, 84, 0.06);
+  --shadow-soft: 0 10px 28px rgba(4, 30, 84, 0.08);
+  --radius-card: 1.5rem;
+  --radius-media: 1.35rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  background: #ffffff;
 }
 
 body {
-  background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cta);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--peach);
+  color: #041e54;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-safe\:transition-transform {
+    transition: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .overlap-slant {
+    clip-path: polygon(0 8vh, 100% 0, 100% 100%, 0 100%);
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.sheet-in {
+  animation: sheet-in 280ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-in {
+    animation: none;
+  }
+}
+
+/* Overlap panels paint their own side bleed in the component. */
+@keyframes film-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.film-marquee {
+  animation: film-marquee 36s linear infinite;
+}
+
+.film-marquee:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film-marquee {
+    animation: none;
+  }
+
+  .film-marquee-window {
+    overflow-x: auto;
+  }
 }

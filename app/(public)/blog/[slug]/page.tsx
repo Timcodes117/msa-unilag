@@ -1,0 +1,37 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Article } from "@/components/layout/article";
+import { getBlogPost, getBlogPosts } from "@/lib/data/public";
+import { formatDate } from "@/lib/utils";
+
+export async function generateStaticParams() {
+  return (await getBlogPosts()).map((post) => ({ slug: post.slug }));
+}
+
+export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): Promise<Metadata> {
+  const post = await getBlogPost((await params).slug);
+  return post ? { title: post.title, description: post.excerpt } : {};
+}
+
+export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">) {
+  const post = await getBlogPost((await params).slug);
+  if (!post) notFound();
+
+  return (
+    <Article
+      backHref="/blog"
+      backLabel="All posts"
+      title={post.title}
+      meta={`${formatDate(post.publishedAt)} · ${post.author}`}
+      body={post.body}
+    >
+      <section className="mt-12 border-t border-border pt-8">
+        <h2 className="text-lg font-semibold">Comments</h2>
+        <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">
+          Comments are closed on this post. Questions about MSA programmes belong on the news page
+          or with your class representative.
+        </p>
+      </section>
+    </Article>
+  );
+}

@@ -1,0 +1,113 @@
+export type Status = "draft" | "published";
+
+type Publishable = {
+  id: string;
+  slug: string;
+  status: Status;
+  createdAt: string;
+  updatedAt: string;
+};
+
+/** Body text uses blank lines between paragraphs until a rich-text format is chosen. */
+export type Announcement = Publishable & {
+  title: string;
+  summary: string;
+  body: string;
+  publishedAt: string;
+  pinned?: boolean;
+  image?: { src: string; alt: string; className?: string };
+  links?: { label: string; href: string }[];
+};
+
+export type BlogPost = Publishable & {
+  title: string;
+  excerpt: string;
+  body: string;
+  author: string;
+  publishedAt: string;
+  coverImage?: string;
+};
+
+export type MsaEvent = Publishable & {
+  title: string;
+  summary: string;
+  body: string;
+  startsAt?: string;
+  endsAt?: string;
+  location?: string;
+  image?: { src: string; alt: string; className?: string };
+};
+
+export type Executive = {
+  id: string;
+  name: string;
+  position: string;
+  /** Lower numbers are listed first. */
+  order: number;
+  department?: string;
+  /** Session the student entered at `entryLevel`, e.g. "2022/2023". */
+  admissionSession?: string;
+  entryLevel?: number;
+  /** Set when a student repeats, defers, or otherwise progresses differently. */
+  levelOverride?: number;
+  bio?: string;
+  photo?: string;
+  photoPosition?: string;
+};
+
+export type Association = {
+  id: string;
+  slug: string;
+  name: string;
+  summary: string;
+  photo?: string;
+  photoPosition?: string;
+  /** The association's own site, when it has one. */
+  website?: string;
+};
+
+export type GallerySource = { type: "upload"; src: string } | { type: "drive"; url: string };
+
+export type GalleryItem = {
+  id: string;
+  title: string;
+  album?: string;
+  takenAt?: string;
+  source: GallerySource | null;
+  status: Status;
+};
+
+export type Sponsor = {
+  id: string;
+  name: string;
+  tier?: string;
+  description: string;
+  website?: string;
+  logo?: string;
+  status: Status;
+};
+
+export type PastQuestion = {
+  id: string;
+  courseCode: string;
+  courseTitle: string;
+  level: number;
+  session: string;
+  semester: "First" | "Second";
+  fileUrl?: string;
+  /** Defaults to public. Only restrict when MSA explicitly confirms it. */
+  access: "public" | "restricted";
+  status: Status;
+};
+
+export type InfoPage = {
+  slug: "about" | "constitution";
+  title: string;
+  body: string | null;
+  documentUrl?: string;
+  updatedAt: string;
+};
+
+export type SiteSettings = {
+  currentSession: string;
+};
