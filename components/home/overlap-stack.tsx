@@ -155,36 +155,36 @@ export function OverlapStack() {
 
         mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
           panels.forEach((panel, index) => {
-            const surface = panel.querySelector<HTMLElement>(".overlap-surface");
-            if (surface) {
-              const fromStart = index % 2 === 0;
-              gsap.fromTo(
-                surface,
-                { rotate: fromStart ? 5 : -5, transformOrigin: fromStart ? "0% 100%" : "100% 100%" },
-                {
-                  rotate: 0,
-                  ease: "power2.inOut",
-                  scrollTrigger: {
-                    trigger: panel,
-                    start: "top bottom",
-                    end: "top 20%",
-                    scrub: 0.8,
-                    invalidateOnRefresh: true,
-                  },
-                },
-              );
-            }
+            // const surface = panel.querySelector<HTMLElement>(".overlap-surface");
+            // if (surface) {
+            //   const fromStart = index % 2 === 0;
+            //   gsap.fromTo(
+            //     surface,
+            //     { rotate: fromStart ? 5 : -5, transformOrigin: fromStart ? "0% 100%" : "100% 100%" },
+            //     {
+            //       rotate: 0,
+            //       ease: "power2.inOut",
+            //       scrollTrigger: {
+            //         trigger: panel,
+            //         start: "top bottom",
+            //         end: "top 20%",
+            //         scrub: 0.8,
+            //         invalidateOnRefresh: true,
+            //       },
+            //     },
+            //   );
+            // }
             gsap.set(panel, { zIndex: index + 1 });
-            if (index === panels.length - 1) return;
-            ScrollTrigger.create({
-              trigger: panel,
-              start: "top top",
-              end: () => `+=${Math.round(panel.offsetHeight)}`,
-              pin: true,
-              pinSpacing: false,
-              anticipatePin: 0,
-              invalidateOnRefresh: true,
-            });
+            // if (index === panels.length - 1) return;
+            // ScrollTrigger.create({
+            //   trigger: panel,
+            //   start: "top top",
+            //   end: () => `+=${Math.round(panel.offsetHeight)}`,
+            //   pin: true,
+            //   pinSpacing: false,
+            //   anticipatePin: 0,
+            //   invalidateOnRefresh: true,
+            // });
           });
         });
       }, root);
@@ -205,15 +205,15 @@ export function OverlapStack() {
   return (
     <section ref={rootRef} className="relative z-10 overflow-x-clip bg-transparent">
       <article className="overlap-panel relative overflow-x-clip">
-        <OverlapSurface className="bg-[#1B4FBF] text-white min-h-[100vh] lg:h-svh">
-          <div className="mx-auto grid w-full max-w-[90rem] flex-1 items-center gap-6 px-5 py-10 sm:px-6 sm:py-16 lg:h-full lg:grid-cols-2 lg:items-stretch lg:gap-6 lg:px-14 lg:py-10">
-            <div className="overlap-piece flex max-w-3xl flex-col justify-center">
+        <OverlapSurface className="bg-ink text-white min-h-[100vh] lg:h-svh">
+          <div className="mx-auto grid w-full max-w-[90rem] flex-1 items-center gap-8 px-5 py-16 sm:px-6 lg:h-full lg:grid-cols-2 lg:gap-12 lg:px-14 lg:pb-16 lg:pt-[calc(var(--header-h,8rem)+2.5rem)]">
+            <div className="overlap-piece flex max-w-3xl flex-col">
               <p className="font-display text-5xl font-medium leading-none tracking-[-0.05em] sm:text-6xl">01</p>
-              <h2 className="mt-4 max-w-[11ch] font-display text-[2.15rem] font-medium leading-[0.95] tracking-[-0.045em] sm:text-6xl lg:text-[4.25rem]">
+              <h2 className="mt-3 max-w-[11ch] font-display text-[2.15rem] font-medium leading-[0.95] tracking-[-0.045em] sm:text-6xl lg:text-[4.25rem]">
                 Different departments. One student body.
               </h2>
-              <div className="mt-8 h-px w-full max-w-xl bg-white/30" />
-              <p className="mt-10 max-w-xs text-lg leading-relaxed text-white/90 sm:mt-16 sm:text-xl lg:ml-16">
+              <div className="mt-6 h-px w-full max-w-xl bg-white/30" />
+              <p className="mt-6 max-w-md text-lg leading-relaxed text-white/90 sm:text-xl">
                 Accounting, finance, business, actuarial science, taxation, and employment relations each have a
                 departmental association. MSA is the faculty body around them.
               </p>
@@ -277,7 +277,7 @@ export function OverlapStack() {
       </article>
 
       <article className="overlap-panel relative overflow-x-clip">
-        <OverlapSurface className="justify-between bg-[#1B4FBF] text-white min-h-[100vh] lg:h-svh">
+        <OverlapSurface className="justify-between bg-ink text-white min-h-[100vh] lg:h-svh">
           <div className="mx-auto flex w-full max-w-[90rem] flex-1 flex-col justify-center px-5 py-10 sm:px-6 lg:px-14 lg:py-8">
             <div className="overlap-piece relative grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
               <span className="absolute left-1/2 top-0 hidden h-full w-px bg-white/25 lg:block" aria-hidden />

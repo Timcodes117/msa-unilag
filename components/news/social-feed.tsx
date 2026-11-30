@@ -1,0 +1,466 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useMemo, useRef, useState, type ReactNode } from "react";
+import { formatDate } from "@/lib/utils";
+
+export type FeedPost = {
+  slug: string;
+  title: string;
+  summary: string;
+  body: string;
+  publishedAt: string;
+  pinned?: boolean;
+  image?: { src: string; alt: string; contain?: boolean };
+  links?: { label: string; href: string }[];
+};
+
+export type BlogSlide = {
+  slug: string;
+  title: string;
+  publishedAt: string;
+  cover?: string;
+};
+
+export type SideAccount = {
+  name: string;
+  href: string;
+  detail: string;
+  image?: string;
+};
+
+export type SideFeature = {
+  title: string;
+  href: string;
+  image?: string;
+  label: string;
+};
+
+type Reply = { id: string; name: string; handle: string; text: string };
+
+const previewReplies: Reply[] = [
+  {
+    id: "desk",
+    name: "Public relations",
+    handle: "msa desk",
+    text: "Posted from the association desk. A correction can be left under this notice.",
+  },
+];
+
+function LogoMark() {
+  return (
+    <Image src="/brand/msa-logo.png" alt="" width={40} height={40} className="size-10 rounded-full bg-white object-cover" />
+  );
+}
+
+function IconButton({
+  label,
+  active,
+  onClick,
+  href,
+  children,
+}: {
+  label: string;
+  active?: boolean;
+  onClick?: () => void;
+  href?: string;
+  children: ReactNode;
+}) {
+  const className = `inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors ${
+    active ? "bg-[#E7F0FA] text-[#1B4FBF]" : "bg-[#F2F4F5] text-[#576F76] hover:bg-[#E4E7E9]"
+  }`;
+  const content = (
+    <>
+      {children}
+      <span>{label}</span>
+    </>
+  );
+  if (href) {
+    return (
+      <Link href={href} aria-label={label} className={className}>
+        {content}
+      </Link>
+    );
+  }
+  return (
+    <button type="button" onClick={onClick} aria-label={label} aria-pressed={active} className={className}>
+      {content}
+    </button>
+  );
+}
+
+function Glyph({ d }: { d: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+      <path d={d} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function PostActions({
+  slug,
+  replyCount,
+  replyHref,
+}: {
+  slug: string;
+  replyCount: number;
+  replyHref?: string;
+}) {
+  const [picked, setPicked] = useState<string | null>(null);
+  const [shared, setShared] = useState(false);
+
+  async function share() {
+    const url = `${window.location.origin}/news/${slug}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: document.title, url });
+      } catch {
+        /* dismissed */
+      }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setShared(true);
+      window.setTimeout(() => setShared(false), 1600);
+    } catch {
+      setShared(false);
+    }
+  }
+
+  return (
+    <footer className="mt-3">
+      <div className="flex items-center gap-2">
+        <IconButton
+          label={replyCount === 1 ? "1 reply" : `${replyCount} replies`}
+          href={replyHref ?? "#replies"}
+        >
+          <Glyph d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        </IconButton>
+        <IconButton
+          label={picked ? "Liked" : "Like"}
+          active={picked !== null}
+          onClick={() => setPicked((current) => (current ? null : "like"))}
+        >
+          <Glyph d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+        </IconButton>
+        <IconButton label={shared ? "Copied" : "Share"} onClick={share}>
+          <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+            <path d="M21 3 10.5 13.5" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="m21 3-6.8 18-3.7-7.5L3 9.8 21 3z" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </IconButton>
+      </div>
+    </footer>
+  );
+}
+
+function BlogCarousel({ posts }: { posts: BlogSlide[] }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  function move(direction: number) {
+    const scroller = ref.current;
+    if (!scroller) return;
+    const card = scroller.querySelector("a");
+    const gap = 12;
+    const distance = card ? card.getBoundingClientRect().width + gap : 280;
+    scroller.scrollBy({ left: direction * distance, behavior: "smooth" });
+  }
+
+  if (!posts.length) return null;
+
+  return (
+    <section className="mt-6" aria-label="From the blog">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="font-display text-lg font-medium tracking-tight text-ink">From the blog</h2>
+        <div className="flex items-center gap-2">
+          <Link href="/blog" className="text-sm font-medium text-[#1B4FBF] hover:underline">
+            All posts
+          </Link>
+          <button type="button" onClick={() => move(-1)} className="flex size-8 items-center justify-center rounded-full ring-1 ring-slate-200 text-ink" aria-label="Previous posts">
+            <Glyph d="M15 6l-6 6 6 6" />
+          </button>
+          <button type="button" onClick={() => move(1)} className="flex size-8 items-center justify-center rounded-full ring-1 ring-slate-200 text-ink" aria-label="Next posts">
+            <Glyph d="M9 6l6 6-6 6" />
+          </button>
+        </div>
+      </div>
+      <div
+        ref={ref}
+        className="mt-3 flex snap-x gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {posts.map((post) => (
+          <Link
+            key={post.slug}
+            href={`/blog/${post.slug}`}
+            className="w-[15.5rem] shrink-0 snap-start overflow-hidden rounded-2xl ring-1 ring-slate-200 lg:w-[calc((100%-1.5rem)/3)]"
+          >
+            <span className="relative block aspect-[16/9] bg-[#E8EEF6]">
+              {post.cover ? (
+                <Image
+                  src={post.cover}
+                  alt=""
+                  fill
+                  sizes="250px"
+                  className={post.cover.endsWith(".png") ? "object-contain" : "object-cover"}
+                />
+              ) : null}
+            </span>
+            <span className="block px-3 py-3">
+              <span className="block text-sm font-semibold leading-snug text-ink">{post.title}</span>
+              <span className="mt-1 block text-xs text-slate-500">{formatDate(post.publishedAt)}</span>
+            </span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function NewsFeed({
+  posts,
+  blog,
+  accounts,
+  feature,
+}: {
+  posts: FeedPost[];
+  blog: BlogSlide[];
+  accounts: SideAccount[];
+  feature?: SideFeature | null;
+}) {
+  const [filter, setFilter] = useState<"latest" | "pinned">("latest");
+  const [query, setQuery] = useState("");
+  const visible = useMemo(() => {
+    const base = filter === "pinned" ? posts.filter((post) => post.pinned) : posts;
+    const needle = query.trim().toLowerCase();
+    if (!needle) return base;
+    return base.filter(
+      (post) => post.title.toLowerCase().includes(needle) || post.summary.toLowerCase().includes(needle),
+    );
+  }, [filter, posts, query]);
+
+  return (
+    <div className="mx-auto grid w-full max-w-[90rem] gap-8 px-4 pb-16 pt-[calc(var(--header-h,5.5rem)+1.25rem)] sm:px-6 lg:grid-cols-[minmax(0,1fr)_22.5rem] lg:items-start lg:gap-10 lg:px-10 lg:pt-[calc(var(--header-h,8rem)+1rem)]">
+      <div className="min-w-0">
+        <h1 className="font-display text-[2rem] font-medium tracking-[-0.04em] text-ink">News</h1>
+        <p className="mt-1 text-sm text-slate-500">Notices from the association, as posts.</p>
+
+        <label className="mt-5 flex h-9 max-w-sm items-center gap-2 rounded-full px-3 ring-1 ring-slate-200">
+          <svg viewBox="0 0 24 24" className="size-3.5 shrink-0 text-slate-400" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+            <circle cx="11" cy="11" r="6" />
+            <path d="M16 16l4 4" strokeLinecap="round" />
+          </svg>
+          <input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search notices"
+            className="w-full bg-transparent text-xs text-ink outline-none placeholder:text-slate-400"
+          />
+        </label>
+
+        {/* Blog carousel is hidden on the news page. */}
+        {false ? <BlogCarousel posts={blog} /> : null}
+
+        <div className="mt-6 flex max-w-[42rem] gap-2">
+          {(
+            [
+              ["latest", "Latest"],
+              ["pinned", "Pinned"],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setFilter(id)}
+              className={`rounded-full px-4 py-1.5 text-sm font-medium ${
+                filter === id ? "bg-ink text-white" : "bg-white text-slate-600 ring-1 ring-slate-200"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-4 flex max-w-[42rem] flex-col">
+          {visible.length ? (
+            visible.map((post) => (
+              <article key={post.slug} className="border-t border-slate-200 py-5">
+                <header className="flex items-center gap-3">
+                  <LogoMark />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-ink">
+                      MSA UNILAG
+                      {post.pinned ? <span className="ml-2 rounded-full bg-[#E7F0FA] px-2 py-0.5 text-[11px] font-medium text-[#1B4FBF]">Pinned</span> : null}
+                    </p>
+                    <p className="text-xs text-slate-500">@msaunilag · {formatDate(post.publishedAt)}</p>
+                  </div>
+                </header>
+                <Link href={`/news/${post.slug}`} className="mt-3 block">
+                  <h2 className="font-display text-lg font-medium leading-snug tracking-[-0.02em] text-ink">{post.title}</h2>
+                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{post.summary}</p>
+                  {post.image ? (
+                    <span className="relative mt-3 block aspect-[16/10] overflow-hidden rounded-2xl bg-[#E8EEF6]">
+                      <Image
+                        src={post.image.src}
+                        alt={post.image.alt}
+                        fill
+                        sizes="(min-width: 1024px) 56rem, 100vw"
+                        className={post.image.contain ? "object-contain" : "object-cover"}
+                      />
+                    </span>
+                  ) : null}
+                </Link>
+                <PostActions slug={post.slug} replyCount={1} replyHref={`/news/${post.slug}#replies`} />
+              </article>
+            ))
+          ) : (
+            <p className="px-1 py-10 text-center text-sm text-slate-500">
+              {query.trim() ? "No notices match that search." : "Nothing is pinned right now."}
+            </p>
+          )}
+        </div>
+      </div>
+
+      <aside className="hidden lg:block lg:self-stretch">
+        <div className="sticky top-[calc(var(--header-h,8rem)+1rem)] flex flex-col gap-4">
+          <section className="rounded-[1.35rem] p-5 ring-1 ring-slate-200">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-sm font-semibold text-ink">Associations</h2>
+              <Link href="/associations" className="text-xs font-medium text-[#1B4FBF] hover:underline">
+                View all
+              </Link>
+            </div>
+            <ul className="mt-3 divide-y divide-slate-200">
+              {accounts.map((account) => (
+                <li key={account.name} className="py-3">
+                  <Link href={account.href} className="flex items-center gap-3">
+                    <span className="relative size-9 shrink-0 overflow-hidden rounded-full bg-[#E8EEF6]">
+                      {account.image ? <Image src={account.image} alt="" fill sizes="36px" className="object-cover" /> : null}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-semibold text-ink">{account.name}</span>
+                      <span className="block truncate text-xs text-slate-500">{account.detail}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+          {feature ? <div className="h-px bg-slate-200" aria-hidden /> : null}
+          {feature ? (
+            <section className="overflow-hidden rounded-[1.35rem] ring-1 ring-slate-200">
+              <div className="flex items-center justify-between gap-3 px-5 pt-5">
+                <h2 className="text-sm font-semibold text-ink">{feature.label}</h2>
+                <Link href={feature.href} className="text-xs font-medium text-[#1B4FBF] hover:underline">
+                  Open
+                </Link>
+              </div>
+              <Link href={feature.href} className="mt-3 block">
+                {feature.image ? (
+                  <span className="relative block aspect-[16/9] bg-[#E8EEF6]">
+                    <Image src={feature.image} alt="" fill sizes="360px" className={feature.image.endsWith(".png") ? "object-contain" : "object-cover"} />
+                  </span>
+                ) : null}
+                <span className="block px-5 py-4 text-sm font-semibold leading-snug text-ink">{feature.title}</span>
+              </Link>
+            </section>
+          ) : null}
+        </div>
+      </aside>
+    </div>
+  );
+}
+
+export function NewsThread({ post }: { post: FeedPost }) {
+  const [replies, setReplies] = useState<Reply[]>(previewReplies);
+  const [draft, setDraft] = useState("");
+
+  function addReply(event: React.FormEvent) {
+    event.preventDefault();
+    const text = draft.trim();
+    if (!text) return;
+    setReplies((current) => [...current, { id: String(Date.now()), name: "You", handle: "visitor", text }]);
+    setDraft("");
+  }
+
+  return (
+    <div className="mx-auto w-full max-w-3xl px-4 pb-16 pt-[calc(var(--header-h,5.5rem)+1.25rem)] sm:px-6 lg:pt-[calc(var(--header-h,8rem)+1rem)]">
+      <Link href="/news" className="text-sm text-slate-500 hover:text-ink">
+        Back to news
+      </Link>
+      <article className="mt-4">
+        <header className="flex items-center gap-3">
+          <LogoMark />
+          <div>
+            <p className="text-sm font-semibold text-ink">MSA UNILAG</p>
+            <p className="text-xs text-slate-500">@msaunilag · {formatDate(post.publishedAt)}</p>
+          </div>
+        </header>
+        <h1 className="mt-4 font-display text-2xl font-medium leading-snug tracking-[-0.03em] text-ink">{post.title}</h1>
+        <div className="mt-3 space-y-3 text-[15px] leading-relaxed text-slate-700">
+          {post.body.split(/\n\n+/).map((paragraph, index) => (
+            <p key={index}>{paragraph}</p>
+          ))}
+        </div>
+        {post.image ? (
+          <div className="relative mt-4 aspect-[16/10] overflow-hidden rounded-2xl bg-[#E8EEF6]">
+            <Image
+              src={post.image.src}
+              alt={post.image.alt}
+              fill
+              sizes="40rem"
+              className={post.image.contain ? "object-contain" : "object-cover"}
+              priority
+            />
+          </div>
+        ) : null}
+        {post.links?.length ? (
+          <p className="mt-4 flex flex-wrap gap-2">
+            {post.links.map((link) => (
+              <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" className="rounded-full bg-[#E7F0FA] px-3 py-1 text-xs font-medium text-[#1B4FBF] hover:underline">
+                {link.label}
+              </a>
+            ))}
+          </p>
+        ) : null}
+        <PostActions slug={post.slug} replyCount={replies.length} />
+      </article>
+
+      <section id="replies" className="mt-8">
+        <h2 className="text-sm font-semibold text-ink">Replies</h2>
+        <ol className="mt-4 space-y-4">
+          {replies.map((reply) => (
+            <li key={reply.id} className="flex gap-3">
+              <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-ink text-[11px] font-semibold text-white">
+                {reply.name.slice(0, 1)}
+              </span>
+              <div>
+                <p className="text-sm font-semibold text-ink">
+                  {reply.name} <span className="font-normal text-slate-400">@{reply.handle}</span>
+                </p>
+                <p className="mt-0.5 text-sm leading-relaxed text-slate-600">{reply.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <form onSubmit={addReply} className="mt-5 flex flex-col gap-3 border-t border-slate-100 pt-4">
+          <label className="text-sm font-medium text-ink" htmlFor="reply">
+            Write a reply
+          </label>
+          <textarea
+            id="reply"
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            rows={3}
+            placeholder="Reply to this notice"
+            className="w-full resize-none rounded-2xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-ink"
+          />
+          <button type="submit" className="self-end rounded-full bg-ink px-4 py-2 text-sm font-medium text-white">
+            Reply
+          </button>
+        </form>
+      </section>
+    </div>
+  );
+}

@@ -11,13 +11,13 @@ import {
 } from "@/lib/cgpa";
 import { fieldClass } from "@/lib/utils";
 
-type Row = { id: number; course: string; units: string; grade: Grade };
+type Row = { id: number; course: string; units: string; grade: Grade | "" };
 
 let nextId = 4;
 const initialRows: Row[] = [
-  { id: 1, course: "", units: "3", grade: "A" },
-  { id: 2, course: "", units: "3", grade: "B" },
-  { id: 3, course: "", units: "2", grade: "C" },
+  { id: 1, course: "", units: "", grade: "" },
+  { id: 2, course: "", units: "", grade: "" },
+  { id: 3, course: "", units: "", grade: "" },
 ];
 
 export function Calculator() {
@@ -28,7 +28,10 @@ export function Calculator() {
   const update = (id: number, patch: Partial<Row>) =>
     setRows((current) => current.map((row) => (row.id === id ? { ...row, ...patch } : row)));
 
-  const semester = summarise(rows.map((row) => ({ units: Number(row.units), grade: row.grade })));
+  const semester = summarise(
+    rows.flatMap((row) => (row.grade === "" ? [] : [{ units: Number(row.units), grade: row.grade }])),
+  );
+  const hasSemester = semester.units > 0;
   const hasPrevious = prevCgpa !== "" && prevUnits !== "";
   const cgpa = cumulative(
     semester,
@@ -49,7 +52,6 @@ export function Calculator() {
             <div key={row.id} className="grid grid-cols-[1fr_5rem_5rem_2.5rem] gap-2 sm:grid-cols-[1fr_6rem_6rem_2.5rem]">
               <input
                 aria-label={`Course ${index + 1} name`}
-                placeholder={`Course ${index + 1}`}
                 value={row.course}
                 onChange={(event) => update(row.id, { course: event.target.value })}
                 className={fieldClass}
@@ -70,6 +72,7 @@ export function Calculator() {
                 onChange={(event) => update(row.id, { grade: event.target.value as Grade })}
                 className={fieldClass}
               >
+                <option value="" />
                 {gradeScale.map((entry) => (
                   <option key={entry.grade} value={entry.grade}>
                     {entry.grade} ({entry.points})
@@ -89,7 +92,7 @@ export function Calculator() {
           <Button
             type="button"
             variant="secondary"
-            onClick={() => setRows((current) => [...current, { id: nextId++, course: "", units: "3", grade: "A" }])}
+            onClick={() => setRows((current) => [...current, { id: nextId++, course: "", units: "", grade: "" }])}
           >
             Add course
           </Button>
@@ -129,19 +132,23 @@ export function Calculator() {
 
       <aside className="h-fit rounded-[1.75rem] bg-ink p-7 text-white lg:sticky lg:top-28" aria-live="polite">
         <p className="text-sm text-white/60">Semester GPA</p>
-        <p className="mt-1 font-display text-5xl font-medium tracking-[-0.04em]">{semester.gpa.toFixed(2)}</p>
-        <p className="mt-1 text-xs text-white/50">{semester.units} units</p>
+        <p className="mt-1 font-display text-5xl font-medium tracking-[-0.04em]">
+          {hasSemester ? semester.gpa.toFixed(2) : "—"}
+        </p>
+        {hasSemester ? <p className="mt-1 text-xs text-white/50">{semester.units} units</p> : null}
 
-        {hasPrevious && (
+        {hasPrevious && hasSemester ? (
           <>
             <p className="mt-8 text-sm text-white/60">Cumulative CGPA</p>
             <p className="mt-1 font-display text-5xl font-medium tracking-[-0.04em]">{cgpa.toFixed(2)}</p>
           </>
-        )}
+        ) : null}
 
-        <p className="mt-8 inline-flex rounded-full bg-peach px-3 py-1 text-sm font-medium text-ink">
-          {classOfDegree(hasPrevious ? cgpa : semester.gpa)}
-        </p>
+        {hasSemester ? (
+          <p className="mt-8 inline-flex rounded-full bg-peach px-3 py-1 text-sm font-medium text-ink">
+            {classOfDegree(hasPrevious ? cgpa : semester.gpa)}
+          </p>
+        ) : null}
       </aside>
     </div>
   );

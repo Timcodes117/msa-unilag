@@ -2,13 +2,23 @@ import Image from "next/image";
 import Link from "next/link";
 import { Hero } from "@/components/home/hero";
 import { OverlapStack } from "@/components/home/overlap-stack";
+import { WhoWeAre, type HomeChapter } from "@/components/home/who-we-are";
 import { Container } from "@/components/layout/container";
 import { ButtonLink } from "@/components/ui/button";
 import { Photo } from "@/components/ui/photo";
-import { IconBook, IconCalc, IconCalendar, IconPeople } from "@/components/ui/icon-well";
-import { getAnnouncements, getAssociations, getBlogPosts, getEvents } from "@/lib/data/public";
+import {
+  getAnnouncements,
+  getAssociations,
+  getBlogPosts,
+  getEvents,
+  getExecutives,
+  getInfoPage,
+  getPastQuestions,
+  getSettings,
+} from "@/lib/data/public";
 import { photos } from "@/lib/media";
 
+/*
 const quickLinks = [
   {
     href: "/cgpa-calculator",
@@ -39,6 +49,7 @@ const quickLinks = [
     panel: "bg-[#E8EEF6] text-ink",
   },
 ];
+*/
 
 const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -85,19 +96,47 @@ function newsLabel(slug: string) {
   return "Update";
 }
 
+const chapterFrames: Omit<HomeChapter, "body">[] = [
+  { title: "The faculty body", href: "/associations", action: "The associations" },
+  { title: "What this site carries", href: "/news", action: "The notices" },
+  { title: "The executive office", href: "/leadership", action: "The executives" },
+];
+
 export default async function HomePage() {
-  const [announcements, associations, posts, { upcoming }] = await Promise.all([
-    getAnnouncements(),
-    getAssociations(),
-    getBlogPosts(),
-    getEvents(),
-  ]);
+  const [announcements, associations, posts, { upcoming, past }, executives, about, pastQuestions, settings] =
+    await Promise.all([
+      getAnnouncements(),
+      getAssociations(),
+      getBlogPosts(),
+      getEvents(),
+      getExecutives(),
+      getInfoPage("about"),
+      getPastQuestions(),
+      getSettings(),
+    ]);
+
+  const aboutParagraphs = (about?.body ?? "")
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
+  const chapters: HomeChapter[] = aboutParagraphs.map((body, index) => ({
+    title: chapterFrames[index]?.title ?? "Also",
+    href: chapterFrames[index]?.href ?? "/about",
+    action: chapterFrames[index]?.action ?? "About MSA",
+    body,
+  }));
+  const stats = [
+    { value: String(associations.length), label: "Associations", href: "/associations" },
+    { value: String(executives.length), label: "Executives", href: "/leadership" },
+    { value: String(upcoming.length + past.length), label: "Events", href: "/events" },
+    { value: String(pastQuestions.length), label: "Past questions", href: "/past-questions" },
+  ];
 
   const listed = upcoming.slice(0, 3);
   const poster = listed.find((event) => event.image) ?? listed[0];
   const rows = poster ? [poster, ...listed.filter((event) => event.id !== poster.id)] : [];
   const news = announcements.slice(0, 3);
-  const [lead, ...morePosts] = posts.slice(0, 3);
+  const blog = posts.slice(0, 3);
 
   return (
     <>
@@ -105,6 +144,8 @@ export default async function HomePage() {
       <OverlapStack />
 
       <div className="relative z-20 bg-white">
+      {chapters.length ? <WhoWeAre session={settings.currentSession} chapters={chapters} stats={stats} /> : null}
+
       {associations.length ? (
         <section className="bg-white pt-16 lg:pt-20">
           <Container>
@@ -164,23 +205,26 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      <section className="bg-white pt-14 lg:pt-16">
+      <section className="bg-white py-14 lg:py-16">
         <Container>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#C4A15A]">This site</p>
-          <h2 className="mt-3 max-w-2xl font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+          <h2 className="flex items-center gap-2.5 text-xl font-semibold tracking-tight text-ink sm:text-2xl">
+            <span className="size-2 rounded-full bg-[#3B82F6]" aria-hidden />
             The faculty noticeboard
           </h2>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#6B7280] sm:text-lg">
-            A department plans its own programmes, and some already publish them on their own sites. MSA is where a student in any department finds the shared calendar, the academic tools, and the official notices.
-          </p>
-          <ul className="mt-10 grid gap-8 sm:grid-cols-3">
+          <ul className="mt-5 divide-y divide-[#E6E8EC] border-t border-[#E6E8EC]">
             {facultyNotes.map((note) => (
-              <li key={note.title} className="border-t border-[#E6E8EC] pt-6">
-                <h3 className="font-display text-xl font-semibold tracking-tight text-ink">{note.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#6B7280] sm:text-base">{note.body}</p>
-                <span className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
+              <li key={note.title} className="grid gap-2 py-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline sm:gap-8">
+                <div className="min-w-0">
+                  <h3 className="text-base font-semibold leading-snug text-ink sm:text-lg">{note.title}</h3>
+                  <p className="mt-1 max-w-xl text-sm leading-snug text-muted-foreground sm:text-[15px]">{note.body}</p>
+                </div>
+                <span className="flex flex-wrap gap-x-4 gap-y-1">
                   {note.links.map((link) => (
-                    <Link key={link.href} href={link.href} className="text-sm font-medium text-[#1B4FBF] underline-offset-4 hover:underline">
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      className="text-sm font-medium text-[#2563EB] underline-offset-4 hover:underline"
+                    >
                       {link.action}
                     </Link>
                   ))}
@@ -191,6 +235,7 @@ export default async function HomePage() {
         </Container>
       </section>
 
+      {/*
       <section className="bg-white py-16 lg:py-20">
         <Container>
           <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#C4A15A]">Resources</p>
@@ -200,23 +245,19 @@ export default async function HomePage() {
           <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {quickLinks.map((item) => (
               <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className="group flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-ink/10 bg-white shadow-[0_10px_30px_rgba(4,30,84,0.07)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1B4FBF]"
-                >
-                  <span className={`flex h-32 items-center justify-center ${item.panel}`}>
-                    <item.icon className="size-8 motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-110" />
+                <Link href={item.href}>
+                  <span className={item.panel}>
+                    <item.icon />
                   </span>
-                  <span className="flex flex-1 flex-col p-6">
-                    <span className="font-display text-xl font-medium tracking-tight text-ink">{item.title}</span>
-                    <span className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.description}</span>
-                  </span>
+                  <span>{item.title}</span>
+                  <span>{item.description}</span>
                 </Link>
               </li>
             ))}
           </ul>
         </Container>
       </section>
+      */}
 
       <section className="pb-12 lg:pb-16">
         <Container>
@@ -293,7 +334,7 @@ export default async function HomePage() {
                           src={image.src}
                           alt={image.alt}
                           fill
-                          className={image.src.endsWith(".png") ? "object-contain" : "object-cover"}
+                          className={/\.(png|webp)$/i.test(image.src) ? "object-contain" : "object-cover"}
                           sizes="(min-width: 768px) 30vw, 100vw"
                         />
                       ) : (
@@ -318,50 +359,39 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      {lead ? (
+      {blog.length ? (
         <section className="pb-12 lg:pb-14">
           <Container>
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#C4A15A]">Blog</p>
-                <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-                  Notes from the association
-                </h2>
-              </div>
-              <Link href="/blog" className="shrink-0 text-sm font-medium text-[#2563EB] underline-offset-4 hover:underline">
-                All posts
-              </Link>
-            </div>
-            <div className="mt-8 grid items-stretch gap-4 lg:grid-cols-[1.35fr_0.65fr]">
-              <Link
-                href={`/blog/${lead.slug}`}
-                className="flex h-full flex-col justify-between rounded-[1.5rem] border border-ink/10 bg-[#071433] p-7 text-white shadow-[0_10px_30px_rgba(4,30,84,0.07)] sm:p-9"
-              >
-                <span>
-                  <span className="text-xs font-medium uppercase tracking-[0.16em] text-white/55">{lead.author}</span>
-                  <span className="mt-4 block font-display text-3xl font-medium tracking-tight sm:text-4xl">{lead.title}</span>
-                  <span className="mt-4 block max-w-xl text-base leading-relaxed text-white/75">{lead.excerpt}</span>
-                </span>
-                <span className="mt-8 text-sm text-white/60">{shortDate(lead.publishedAt)}</span>
-              </Link>
-              {morePosts.length ? (
-                <ul className="grid gap-4">
-                  {morePosts.map((post) => (
-                    <li key={post.id}>
-                      <Link
-                        href={`/blog/${post.slug}`}
-                        className="flex h-full flex-col rounded-[1.5rem] border border-ink/10 bg-white p-6 shadow-[0_10px_30px_rgba(4,30,84,0.07)]"
-                      >
-                        <span className="text-xs text-muted-foreground">{post.author}</span>
-                        <span className="mt-3 font-display text-xl font-medium tracking-tight text-ink">{post.title}</span>
-                        <span className="mt-2 text-sm leading-relaxed text-muted-foreground">{post.excerpt}</span>
-                        <span className="mt-4 text-sm text-muted-foreground">{shortDate(post.publishedAt)}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-            </div>
+            <SectionHead title="Blog" href="/blog" action="All posts" />
+            <ul className="grid gap-4 md:grid-cols-3">
+              {blog.map((post) => (
+                <li key={post.id}>
+                  <Link
+                    href={`/blog/${post.slug}`}
+                    className="relative block aspect-[3/4] overflow-hidden rounded-2xl bg-[#E8EEF6]"
+                  >
+                    {post.coverImage ? (
+                      <Image
+                        src={post.coverImage}
+                        alt=""
+                        fill
+                        className={post.coverImage.endsWith(".png") ? "object-contain" : "object-cover"}
+                        sizes="(min-width: 768px) 30vw, 100vw"
+                      />
+                    ) : (
+                      <span className="absolute inset-0 bg-ink" />
+                    )}
+                    <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-ink via-ink/75 to-transparent px-4 pb-4 pt-20 text-white">
+                      <span className="block text-base font-semibold leading-snug sm:text-lg">{post.title}</span>
+                      <span className="mt-2 inline-flex items-center gap-1.5 text-sm text-white/80">
+                        <MiniCalendar />
+                        {shortDate(post.publishedAt)}
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </Container>
         </section>
       ) : null}

@@ -28,11 +28,11 @@ export default async function AdminOverviewPage() {
             <Link
               key={card.href}
               href={card.href}
-              className="rounded-[1.75rem] border border-border bg-white p-6 transition-transform hover:-translate-y-0.5"
+              className="rounded-[28px] bg-white p-6 shadow-[0_8px_40px_-12px_rgba(15,23,42,0.08)] transition-transform hover:-translate-y-0.5"
             >
-              <p className="text-sm text-muted-foreground">{card.label}</p>
-              <p className="mt-2 text-4xl font-semibold tracking-tight">{card.items.length}</p>
-              {drafts > 0 && <p className="mt-2 text-xs text-muted-foreground">{drafts} draft</p>}
+              <p className="text-sm text-slate-500">{card.label}</p>
+              <p className="mt-2 text-4xl font-bold tracking-tight text-slate-900">{card.items.length}</p>
+              <p className="mt-2 text-xs text-slate-400">{drafts > 0 ? `${drafts} draft` : "On the public site"}</p>
             </Link>
           );
         })}

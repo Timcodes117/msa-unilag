@@ -28,7 +28,7 @@ export function Header() {
   }, []);
 
   return (
-    <header ref={headerRef} className="fixed inset-x-0 top-0 z-[1] border-b border-border bg-white">
+    <header ref={headerRef} className="fixed inset-x-0 top-0 z-40 border-b border-border bg-white">
       <BrandStripe />
       <div className="mx-auto max-w-[88rem] px-5 sm:px-8 lg:px-12">
         <div className="flex h-16 items-center justify-between gap-3 sm:h-[4.25rem]">

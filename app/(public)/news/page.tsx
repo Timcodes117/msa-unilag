@@ -1,52 +1,55 @@
 import type { Metadata } from "next";
-import { PageHeader, Section } from "@/components/layout/container";
-import { Badge } from "@/components/ui/badge";
-import { LinkCard } from "@/components/ui/card";
-import { EmptyState } from "@/components/ui/placeholder";
-import { getAnnouncements } from "@/lib/data/public";
-import { formatDate } from "@/lib/utils";
+import { NewsFeed, type BlogSlide, type FeedPost, type SideAccount, type SideFeature } from "@/components/news/social-feed";
+import { getAnnouncements, getAssociations, getBlogPosts, getEvents } from "@/lib/data/public";
 
 export const metadata: Metadata = { title: "News & Announcements" };
 
 export default async function NewsPage() {
   const announcements = await getAnnouncements();
-  const ordered = [
+  const posts: FeedPost[] = [
     ...announcements.filter((item) => item.pinned),
     ...announcements.filter((item) => !item.pinned),
-  ];
+  ].map((item) => ({
+    slug: item.slug,
+    title: item.title,
+    summary: item.summary,
+    body: item.body,
+    publishedAt: item.publishedAt,
+    pinned: item.pinned,
+    image: item.image
+      ? { src: item.image.src, alt: item.image.alt, contain: /\.(png|webp)$/i.test(item.image.src) }
+      : undefined,
+    links: item.links,
+  }));
+
+  const blog: BlogSlide[] = (await getBlogPosts()).slice(0, 6).map((post) => ({
+    slug: post.slug,
+    title: post.title,
+    publishedAt: post.publishedAt,
+    cover: post.coverImage,
+  }));
+
+  const accounts: SideAccount[] = (await getAssociations()).map((association) => ({
+    name: association.name,
+    href: "/associations",
+    detail: association.summary,
+    image: association.photo,
+  }));
+
+  const { upcoming } = await getEvents();
+  const nextEvent = upcoming[0];
+  const feature: SideFeature | null = nextEvent
+    ? {
+        title: nextEvent.title,
+        href: `/events/${nextEvent.slug}`,
+        image: nextEvent.image?.src,
+        label: "Coming up",
+      }
+    : null;
 
   return (
-    <>
-      <PageHeader
-        eyebrow="Updates"
-        title="News & Announcements"
-        description="Official updates from the Management Students Association."
-      />
-      <Section>
-        {ordered.length ? (
-          <div className="grid gap-4 md:grid-cols-2">
-            {ordered.map((item, index) => (
-              <LinkCard
-                key={item.id}
-                href={`/news/${item.slug}`}
-                title={item.title}
-                description={item.summary}
-                image={item.image}
-                featured={index === 0}
-                className={index === 0 ? "md:col-span-2" : undefined}
-                meta={
-                  <span className="flex items-center gap-2">
-                    {formatDate(item.publishedAt)}
-                    {item.pinned && <Badge tone="peach">Pinned</Badge>}
-                  </span>
-                }
-              />
-            ))}
-          </div>
-        ) : (
-          <EmptyState title="No announcements yet" />
-        )}
-      </Section>
-    </>
+    <div className="bg-white">
+      <NewsFeed posts={posts} blog={blog} accounts={accounts} feature={feature} />
+    </div>
   );
 }

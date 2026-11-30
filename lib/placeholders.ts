@@ -42,7 +42,7 @@ Abigael, MSA Public Relations Officer. Team Biznexus 26/27.`,
     publishedAt: "2026-10-21T09:00:00.000Z",
     pinned: true,
     image: {
-      src: "/news/iddera-partnership.jpg",
+      src: "/iddera.webp",
       alt: "MSA partnership announcement with Iddera",
     },
     links: [
@@ -237,6 +237,7 @@ Treat the result as a planning number. It helps you see how a set of grades woul
 If you are close to a class of degree boundary, talk to a course adviser. Small changes in units and grades matter more than a slogan about working harder.`,
     author: "MSA Academic Desk",
     publishedAt: "2026-10-08T09:00:00.000Z",
+    coverImage: "/IridescentCalculator.png",
     ...stamp,
   },
   {
@@ -252,6 +253,7 @@ If you are new, the useful habit is simple: know where your next lecture is, kno
 Campus is quieter on some afternoons than Instagram suggests. That is a good time for the library, past questions and the calculator. Faculty Week and sports days are the loud exception, not the everyday rhythm.`,
     author: "MSA Editorial Team",
     publishedAt: "2026-09-28T09:00:00.000Z",
+    coverImage: "/campus/senate-house.jpg",
     ...stamp,
   },
   {
@@ -267,6 +269,7 @@ You do not need to memorise it. You should know it exists, that it is public, an
 If a clause is unclear, that is a question for a general meeting, not a rumour. Read the full document on the constitution page.`,
     author: "MSA Secretariat",
     publishedAt: "2026-09-12T09:00:00.000Z",
+    coverImage: "/campus/unilag-gate.jpg",
     ...stamp,
   },
 ];

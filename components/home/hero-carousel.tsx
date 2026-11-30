@@ -11,7 +11,7 @@ export type HeroSlide = {
   title: string;
   subtitle?: string;
   image?: { src: string; alt: string; fit?: "cover" | "contain" };
-  accent?: { src: string; alt: string };
+  accent?: { src: string; alt: string; className?: string };
   watermark?: string;
 };
 
@@ -121,7 +121,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
             return (
               <div
                 key={`${slide.href}-${index}`}
-                className="relative min-w-0 shrink-0 grow-0 basis-[80vw] [clip-path:inset(-3rem_0_0_0)]"
+                className="relative min-w-0 shrink-0 grow-0 basis-[80vw] [clip-path:inset(-8rem_0_0_0)]"
               >
                 <Link
                   href={slide.href}
@@ -180,7 +180,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
                         active ? "top-0 items-start" : "bottom-0",
                       )}
                     >
-                      <div>
+                      <div className="max-w-[58%] lg:max-w-none">
                         <p className="font-display text-[17px] font-medium leading-snug tracking-tight text-white sm:text-xl">
                           {slide.title}
                         </p>
@@ -194,7 +194,12 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
                     </div>
                   </div>
                   {slide.accent ? (
-                    <div className="pointer-events-none absolute -top-[15%] right-[3%] z-10 h-[155%] w-[42%] sm:right-[4%] sm:w-[40%]">
+                    <div
+                      className={
+                        slide.accent.className ??
+                        "pointer-events-none absolute -top-[15%] right-[3%] z-10 h-[155%] w-[42%] sm:right-[4%] sm:w-[40%]"
+                      }
+                    >
                       <Image
                         src={slide.accent.src}
                         alt=""

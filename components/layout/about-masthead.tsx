@@ -25,7 +25,7 @@ export function AboutMasthead({
   return (
     <div className={image ? undefined : "pt-[calc(var(--header-h,5.5rem)+2.5rem)] lg:pt-[calc(var(--header-h,8rem)+1.5rem)]"}>
       {image ? (
-        <div className="w-full pt-[calc(var(--header-h,5.5rem)+1.5rem)] lg:mx-auto lg:max-w-[75rem] lg:px-6 lg:pt-[calc(var(--header-h,8rem)+2rem)]">
+        <div className="w-full pt-[var(--header-h,5.5rem)] lg:mx-auto lg:max-w-[75rem] lg:px-6 lg:pt-[calc(var(--header-h,8rem)+2rem)]">
           <h1 className="sr-only">About MSA</h1>
           <div className="relative isolate h-[min(58vh,36rem)] min-h-72 overflow-hidden bg-ink sm:min-h-80 lg:rounded-[2.5rem]">
             {image.mobile ? (

@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Article } from "@/components/layout/article";
+import { NewsThread, type FeedPost } from "@/components/news/social-feed";
 import { getAnnouncement, getAnnouncements } from "@/lib/data/public";
-import { photos } from "@/lib/media";
-import { formatDate } from "@/lib/utils";
 
 export async function generateStaticParams() {
   return (await getAnnouncements()).map((item) => ({ slug: item.slug }));
@@ -18,28 +16,22 @@ export default async function AnnouncementPage({ params }: PageProps<"/news/[slu
   const item = await getAnnouncement((await params).slug);
   if (!item) notFound();
 
+  const post: FeedPost = {
+    slug: item.slug,
+    title: item.title,
+    summary: item.summary,
+    body: item.body,
+    publishedAt: item.publishedAt,
+    pinned: item.pinned,
+    image: item.image
+      ? { src: item.image.src, alt: item.image.alt, contain: /\.(png|webp)$/i.test(item.image.src) }
+      : undefined,
+    links: item.links,
+  };
+
   return (
-    <Article
-      backHref="/news"
-      backLabel="All news"
-      title={item.title}
-      meta={formatDate(item.publishedAt)}
-      image={item.image ?? photos.lecture}
-      imageClassName={item.image?.className ?? (item.image ? "aspect-square" : undefined)}
-      body={item.body}
-    >
-      {item.links?.length ? (
-        <p className="mt-8 text-sm text-muted-foreground">
-          {item.links.map((link, index) => (
-            <span key={link.href}>
-              {index > 0 ? " · " : null}
-              <a href={link.href} target="_blank" rel="noopener noreferrer" className="font-medium text-foreground hover:underline">
-                {link.label}
-              </a>
-            </span>
-          ))}
-        </p>
-      ) : null}
-    </Article>
+    <div className="bg-white">
+      <NewsThread post={post} />
+    </div>
   );
 }
