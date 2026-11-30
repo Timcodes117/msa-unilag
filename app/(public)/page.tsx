@@ -97,9 +97,24 @@ function newsLabel(slug: string) {
 }
 
 const chapterFrames: Omit<HomeChapter, "body">[] = [
-  { title: "The faculty body", href: "/associations", action: "The associations" },
-  { title: "What this site carries", href: "/news", action: "The notices" },
-  { title: "The executive office", href: "/leadership", action: "The executives" },
+  {
+    title: "The faculty body",
+    subtitle: "Six departmental associations",
+    href: "/associations",
+    action: "See the associations",
+  },
+  {
+    title: "What this site carries",
+    subtitle: "Notices, the calendar, and tools",
+    href: "/news",
+    action: "Read the notices",
+  },
+  {
+    title: "The executive office",
+    subtitle: "Weekdays, 10:00 AM to 5:00 PM",
+    href: "/leadership",
+    action: "Meet the executives",
+  },
 ];
 
 export default async function HomePage() {
@@ -119,8 +134,14 @@ export default async function HomePage() {
     .split(/\n\s*\n/)
     .map((paragraph) => paragraph.trim())
     .filter(Boolean);
-  const chapters: HomeChapter[] = aboutParagraphs.map((body, index) => ({
+  const lead = aboutParagraphs[0] ?? "";
+  const sessionSentence = lead.match(/^[\s\S]+?session\./)?.[0] ?? "";
+  const intro = sessionSentence || lead;
+  const facultyBody = sessionSentence ? lead.slice(sessionSentence.length).trim() : "";
+  const chapterBodies = [facultyBody, ...aboutParagraphs.slice(1)].filter(Boolean);
+  const chapters: HomeChapter[] = chapterBodies.map((body, index) => ({
     title: chapterFrames[index]?.title ?? "Also",
+    subtitle: chapterFrames[index]?.subtitle ?? "",
     href: chapterFrames[index]?.href ?? "/about",
     action: chapterFrames[index]?.action ?? "About MSA",
     body,
@@ -144,7 +165,9 @@ export default async function HomePage() {
       <OverlapStack />
 
       <div className="relative z-20 bg-white">
-      {chapters.length ? <WhoWeAre session={settings.currentSession} chapters={chapters} stats={stats} /> : null}
+      {intro || chapters.length ? (
+        <WhoWeAre session={settings.currentSession} intro={intro} chapters={chapters} stats={stats} />
+      ) : null}
 
       {associations.length ? (
         <section className="bg-white pt-16 lg:pt-20">
