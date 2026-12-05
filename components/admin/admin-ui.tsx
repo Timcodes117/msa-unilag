@@ -1,16 +1,18 @@
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import type { Status } from "@/lib/types";
 
 export function AdminPageHeader({
   title,
   description,
   createLabel,
+  createHref,
 }: {
   title: string;
   description?: string;
   createLabel?: string;
+  createHref?: string;
 }) {
   return (
     <header className="flex flex-wrap items-start justify-between gap-4 rounded-[28px] bg-white px-6 py-5 shadow-[0_8px_40px_-12px_rgba(15,23,42,0.08)]">
@@ -18,11 +20,16 @@ export function AdminPageHeader({
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">{title}</h1>
         {description && <p className="mt-1 text-sm text-slate-500">{description}</p>}
       </div>
-      {createLabel && (
-        <Button disabled title="Available once the database is connected" className="rounded-full bg-slate-900 text-white">
-          {createLabel}
-        </Button>
-      )}
+      {createLabel &&
+        (createHref ? (
+          <ButtonLink href={createHref} className="rounded-full bg-slate-900 text-white">
+            {createLabel}
+          </ButtonLink>
+        ) : (
+          <Button disabled title="Available once the database is connected" className="rounded-full bg-slate-900 text-white">
+            {createLabel}
+          </Button>
+        ))}
     </header>
   );
 }
@@ -84,7 +91,7 @@ export function NotConnectedNotice() {
   return (
     <p className="rounded-[28px] bg-white px-6 py-4 text-sm text-slate-600 shadow-[0_8px_40px_-12px_rgba(15,23,42,0.08)]">
       {process.env.MONGODB_URI?.trim()
-        ? "Database is connected. Editing screens are the next step."
+        ? "Database is connected. News, blog and events can be edited here. Other sections still need editing screens."
         : "Showing placeholder data. Add MONGODB_URI to .env.local, then restart the dev server."}
     </p>
   );

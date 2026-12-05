@@ -1,12 +1,13 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import * as source from "@/lib/placeholders";
+import { countNewsCommentsBySlug, listAnnouncements, listBlogPosts, listEvents, listNewsComments } from "@/lib/data/store";
 import type { Status } from "@/lib/types";
 
 /*
  * Public data access. Every page reads content through these functions, and only
- * published content leaves this module. Swap the placeholder source for database
- * queries here without changing any page.
+ * published content leaves this module. News, blog and events come from Mongo
+ * when MONGODB_URI is set; everything else still uses placeholders.
  */
 
 const isPublished = <T extends { status: Status }>(item: T) => item.status === "published";
@@ -22,17 +23,30 @@ export async function getSettings() {
 export async function getAnnouncements() {
   "use cache";
   cacheTag("announcements");
-  return source.announcements.filter(isPublished).sort(newestFirst);
+  return (await listAnnouncements()).filter(isPublished).sort(newestFirst);
 }
 
 export async function getAnnouncement(slug: string) {
   return (await getAnnouncements()).find((item) => item.slug === slug) ?? null;
 }
 
+export async function getNewsComments(slug: string) {
+  "use cache";
+  cacheTag("comments");
+  cacheTag(`comments:${slug}`);
+  return listNewsComments(slug);
+}
+
+export async function getNewsCommentCounts() {
+  "use cache";
+  cacheTag("comments");
+  return countNewsCommentsBySlug();
+}
+
 export async function getBlogPosts() {
   "use cache";
   cacheTag("blog");
-  return source.blogPosts.filter(isPublished).sort(newestFirst);
+  return (await listBlogPosts()).filter(isPublished).sort(newestFirst);
 }
 
 export async function getBlogPost(slug: string) {
@@ -45,7 +59,7 @@ export async function getEvents() {
   cacheLife("hours");
 
   const now = new Date().toISOString();
-  const published = source.events.filter(isPublished);
+  const published = (await listEvents()).filter(isPublished);
   const when = (event: (typeof published)[number]) => event.endsAt ?? event.startsAt;
   return {
     upcoming: published

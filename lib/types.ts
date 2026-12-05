@@ -19,6 +19,15 @@ export type Announcement = Publishable & {
   links?: { label: string; href: string }[];
 };
 
+/** Guest comment on a news post. No account is required. */
+export type NewsComment = {
+  id: string;
+  slug: string;
+  name: string;
+  message: string;
+  createdAt: string;
+};
+
 export type BlogPost = Publishable & {
   title: string;
   excerpt: string;

@@ -2,8 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useRef, useState, type ReactNode } from "react";
-import { formatDate } from "@/lib/utils";
+import { useActionState, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { postNewsComment, type CommentActionState } from "@/app/(public)/news/comment-actions";
+import type { NewsComment } from "@/lib/types";
+import { fieldClass, formatDate, initials, textareaClass } from "@/lib/utils";
 
 export type FeedPost = {
   slug: string;
@@ -14,6 +16,7 @@ export type FeedPost = {
   pinned?: boolean;
   image?: { src: string; alt: string; contain?: boolean };
   links?: { label: string; href: string }[];
+  commentCount?: number;
 };
 
 export type BlogSlide = {
@@ -37,16 +40,8 @@ export type SideFeature = {
   label: string;
 };
 
-type Reply = { id: string; name: string; handle: string; text: string };
-
-const previewReplies: Reply[] = [
-  {
-    id: "desk",
-    name: "Public relations",
-    handle: "msa desk",
-    text: "Posted from the association desk. A correction can be left under this notice.",
-  },
-];
+const commentInitial: CommentActionState = { error: null };
+const NAME_KEY = "msa-comment-name";
 
 function LogoMark() {
   return (
@@ -133,7 +128,7 @@ function PostActions({
     <footer className="mt-3">
       <div className="flex items-center gap-2">
         <IconButton
-          label={replyCount === 1 ? "1 reply" : `${replyCount} replies`}
+          label={replyCount === 0 ? "Comment" : replyCount === 1 ? "1 comment" : `${replyCount} comments`}
           href={replyHref ?? "#replies"}
         >
           <Glyph d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
@@ -311,7 +306,7 @@ export function NewsFeed({
                     </span>
                   ) : null}
                 </Link>
-                <PostActions slug={post.slug} replyCount={1} replyHref={`/news/${post.slug}#replies`} />
+                <PostActions slug={post.slug} replyCount={post.commentCount ?? 0} replyHref={`/news/${post.slug}#comments`} />
               </article>
             ))
           ) : (
@@ -372,18 +367,73 @@ export function NewsFeed({
   );
 }
 
-export function NewsThread({ post }: { post: FeedPost }) {
-  const [replies, setReplies] = useState<Reply[]>(previewReplies);
-  const [draft, setDraft] = useState("");
+function rememberName(value: string) {
+  const name = value.trim();
+  if (name) window.localStorage.setItem(NAME_KEY, name);
+}
 
-  function addReply(event: React.FormEvent) {
-    event.preventDefault();
-    const text = draft.trim();
-    if (!text) return;
-    setReplies((current) => [...current, { id: String(Date.now()), name: "You", handle: "visitor", text }]);
-    setDraft("");
-  }
+function CommentForm({ slug }: { slug: string }) {
+  const [state, action, pending] = useActionState(postNewsComment.bind(null, slug), commentInitial);
+  const [name, setName] = useState("");
 
+  useEffect(() => {
+    const stored = window.localStorage.getItem(NAME_KEY);
+    if (stored) setName(stored);
+  }, []);
+
+  return (
+    <form
+      action={(formData) => {
+        rememberName(String(formData.get("name") ?? ""));
+        action(formData);
+      }}
+      className="mt-5 flex flex-col gap-4 border-t border-slate-100 pt-4"
+    >
+      <p className="text-sm text-slate-500">No account needed. Leave your name and a message.</p>
+      <label className="space-y-1 text-sm">
+        <span className="font-medium text-ink">Username</span>
+        <input
+          name="name"
+          required
+          minLength={2}
+          maxLength={40}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          onBlur={(event) => rememberName(event.target.value)}
+          placeholder="Your name"
+          autoComplete="nickname"
+          className={fieldClass}
+        />
+      </label>
+      <label className="space-y-1 text-sm">
+        <span className="font-medium text-ink">Message</span>
+        <textarea
+          name="message"
+          required
+          minLength={2}
+          maxLength={1000}
+          rows={4}
+          placeholder="Write a comment on this notice"
+          className={`${textareaClass} min-h-[7rem]`}
+        />
+      </label>
+      {state.error ? (
+        <p role="alert" className="text-sm text-peach-strong">
+          {state.error}
+        </p>
+      ) : null}
+      <button
+        type="submit"
+        disabled={pending}
+        className="self-end rounded-full bg-ink px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+      >
+        {pending ? "Posting…" : "Post comment"}
+      </button>
+    </form>
+  );
+}
+
+export function NewsThread({ post, comments }: { post: FeedPost; comments: NewsComment[] }) {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-16 pt-[calc(var(--header-h,5.5rem)+1.25rem)] sm:px-6 lg:pt-[calc(var(--header-h,8rem)+1rem)]">
       <Link href="/news" className="text-sm text-slate-500 hover:text-ink">
@@ -424,42 +474,34 @@ export function NewsThread({ post }: { post: FeedPost }) {
             ))}
           </p>
         ) : null}
-        <PostActions slug={post.slug} replyCount={replies.length} />
+        <PostActions slug={post.slug} replyCount={comments.length} />
       </article>
 
-      <section id="replies" className="mt-8">
-        <h2 className="text-sm font-semibold text-ink">Replies</h2>
-        <ol className="mt-4 space-y-4">
-          {replies.map((reply) => (
-            <li key={reply.id} className="flex gap-3">
-              <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-ink text-[11px] font-semibold text-white">
-                {reply.name.slice(0, 1)}
-              </span>
-              <div>
-                <p className="text-sm font-semibold text-ink">
-                  {reply.name} <span className="font-normal text-slate-400">@{reply.handle}</span>
-                </p>
-                <p className="mt-0.5 text-sm leading-relaxed text-slate-600">{reply.text}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-        <form onSubmit={addReply} className="mt-5 flex flex-col gap-3 border-t border-slate-100 pt-4">
-          <label className="text-sm font-medium text-ink" htmlFor="reply">
-            Write a reply
-          </label>
-          <textarea
-            id="reply"
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            rows={3}
-            placeholder="Reply to this notice"
-            className="w-full resize-none rounded-2xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-ink"
-          />
-          <button type="submit" className="self-end rounded-full bg-ink px-4 py-2 text-sm font-medium text-white">
-            Reply
-          </button>
-        </form>
+      <section id="comments" className="mt-8">
+        <h2 className="text-sm font-semibold text-ink">
+          {comments.length === 1 ? "1 comment" : `${comments.length} comments`}
+        </h2>
+        {comments.length ? (
+          <ol className="mt-4 space-y-4">
+            {comments.map((comment) => (
+              <li key={comment.id} className="flex gap-3">
+                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-ink text-[11px] font-semibold text-white">
+                  {initials(comment.name)}
+                </span>
+                <div>
+                  <p className="text-sm font-semibold text-ink">
+                    {comment.name}{" "}
+                    <span className="font-normal text-slate-400">{formatDate(comment.createdAt)}</span>
+                  </p>
+                  <p className="mt-0.5 whitespace-pre-wrap text-sm leading-relaxed text-slate-600">{comment.message}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="mt-3 text-sm text-slate-500">Be the first to comment. No sign-in required.</p>
+        )}
+        <CommentForm slug={post.slug} />
       </section>
     </div>
   );

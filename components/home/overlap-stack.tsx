@@ -205,8 +205,8 @@ export function OverlapStack() {
   return (
     <section ref={rootRef} className="relative z-10 overflow-x-clip bg-transparent">
       <article className="overlap-panel relative overflow-x-clip">
-        <OverlapSurface className="bg-ink text-white min-h-[100vh] lg:h-svh">
-          <div className="mx-auto grid w-full max-w-[90rem] flex-1 items-center gap-8 px-5 py-16 sm:px-6 lg:h-full lg:grid-cols-2 lg:gap-12 lg:px-14 lg:pb-16 lg:pt-[calc(var(--header-h,8rem)+2.5rem)]">
+        <OverlapSurface className="bg-ink text-white lg:h-svh">
+          <div className="mx-auto grid w-full max-w-[90rem] gap-8 px-5 pt-16 pb-8 sm:px-6 lg:h-full lg:flex-1 lg:grid-cols-2 lg:items-center lg:gap-12 lg:px-14 lg:pb-16 lg:pt-[calc(var(--header-h,8rem)+2.5rem)]">
             <div className="overlap-piece flex max-w-3xl flex-col">
               <p className="font-display text-5xl font-medium leading-none tracking-[-0.05em] sm:text-6xl">01</p>
               <h2 className="mt-3 max-w-[11ch] font-display text-[2.15rem] font-medium leading-[0.95] tracking-[-0.045em] sm:text-6xl lg:text-[4.25rem]">

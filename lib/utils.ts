@@ -5,6 +5,9 @@ export function cn(...classes: (string | false | null | undefined)[]) {
 export const fieldClass =
   "h-11 w-full rounded-2xl border border-border bg-white px-4 text-sm text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-ink focus:ring-4 focus:ring-ink/5";
 
+export const textareaClass =
+  "min-h-[12rem] w-full rounded-2xl border border-border bg-white px-4 py-3 text-sm text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-ink focus:ring-4 focus:ring-ink/5";
+
 export const pillFieldClass =
   "h-14 w-full rounded-full border-0 bg-muted px-6 text-[15px] text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:bg-white focus:ring-4 focus:ring-ink/5";
 

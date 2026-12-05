@@ -33,6 +33,15 @@ function ArrowIcon({ dir }: { dir: "prev" | "next" }) {
   );
 }
 
+const bentoAspects = [
+  "aspect-[4/5]",
+  "aspect-[3/4]",
+  "aspect-[1/1]",
+  "aspect-[4/3]",
+  "aspect-[3/5]",
+  "aspect-[5/4]",
+];
+
 export function GalleryAlbum({ items }: { items: GalleryViewItem[] }) {
   const [open, setOpen] = useState<number | null>(null);
   const current = open === null ? null : items[open];
@@ -57,9 +66,9 @@ export function GalleryAlbum({ items }: { items: GalleryViewItem[] }) {
 
   return (
     <>
-      <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+      <ul className="columns-2 gap-3 sm:columns-3 lg:columns-4 sm:gap-4">
         {items.map((item, index) => (
-          <li key={item.id} className={index === 0 ? "col-span-2 md:col-span-2" : undefined}>
+          <li key={item.id} className="mb-3 break-inside-avoid sm:mb-4">
             <button
               type="button"
               onClick={() => setOpen(index)}
@@ -70,7 +79,7 @@ export function GalleryAlbum({ items }: { items: GalleryViewItem[] }) {
                 <Photo
                   src={item.src}
                   alt={item.title}
-                  className={index === 0 ? "aspect-[16/9]" : "aspect-[4/3]"}
+                  className={bentoAspects[index % bentoAspects.length]}
                 />
                 <p className="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-ink/70 to-transparent px-4 pb-4 pt-10 text-sm font-medium text-white">
                   {item.title}

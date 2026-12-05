@@ -43,42 +43,48 @@ export function Calculator() {
       <div className="space-y-8 rounded-[1.5rem] border border-border bg-white p-6 sm:p-8">
         <fieldset className="space-y-3">
           <legend className="mb-3 text-lg font-semibold tracking-tight">This semester&apos;s courses</legend>
-          <div className="hidden grid-cols-[1fr_6rem_6rem_2.5rem] gap-2 text-xs font-medium text-muted-foreground sm:grid">
-            <span>Course (optional)</span>
-            <span>Units</span>
-            <span>Grade</span>
-          </div>
           {rows.map((row, index) => (
-            <div key={row.id} className="grid grid-cols-[1fr_5rem_5rem_2.5rem] gap-2 sm:grid-cols-[1fr_6rem_6rem_2.5rem]">
-              <input
-                aria-label={`Course ${index + 1} name`}
-                value={row.course}
-                onChange={(event) => update(row.id, { course: event.target.value })}
-                className={fieldClass}
-              />
-              <input
-                aria-label={`Course ${index + 1} units`}
-                type="number"
-                min={0}
-                max={12}
-                inputMode="numeric"
-                value={row.units}
-                onChange={(event) => update(row.id, { units: event.target.value })}
-                className={fieldClass}
-              />
-              <select
-                aria-label={`Course ${index + 1} grade`}
-                value={row.grade}
-                onChange={(event) => update(row.id, { grade: event.target.value as Grade })}
-                className={fieldClass}
-              >
-                <option value="" />
-                {gradeScale.map((entry) => (
-                  <option key={entry.grade} value={entry.grade}>
-                    {entry.grade} ({entry.points})
-                  </option>
-                ))}
-              </select>
+            <div
+              key={row.id}
+              className="grid grid-cols-[1fr_5rem_5rem_2.5rem] items-end gap-2 sm:grid-cols-[1fr_6rem_6rem_2.5rem]"
+            >
+              <label className="min-w-0 space-y-1 text-sm">
+                <span className={index === 0 ? "font-medium" : "font-medium sm:sr-only"}>Course (optional)</span>
+                <input
+                  value={row.course}
+                  onChange={(event) => update(row.id, { course: event.target.value })}
+                  placeholder="e.g. ACC 101"
+                  className={fieldClass}
+                />
+              </label>
+              <label className="space-y-1 text-sm">
+                <span className={index === 0 ? "font-medium" : "font-medium sm:sr-only"}>Units</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={12}
+                  inputMode="numeric"
+                  value={row.units}
+                  onChange={(event) => update(row.id, { units: event.target.value })}
+                  placeholder="3"
+                  className={fieldClass}
+                />
+              </label>
+              <label className="space-y-1 text-sm">
+                <span className={index === 0 ? "font-medium" : "font-medium sm:sr-only"}>Grade</span>
+                <select
+                  value={row.grade}
+                  onChange={(event) => update(row.id, { grade: event.target.value as Grade })}
+                  className={fieldClass}
+                >
+                  <option value="">Select</option>
+                  {gradeScale.map((entry) => (
+                    <option key={entry.grade} value={entry.grade}>
+                      {entry.grade} ({entry.points})
+                    </option>
+                  ))}
+                </select>
+              </label>
               <button
                 type="button"
                 aria-label={`Remove course ${index + 1}`}
@@ -105,7 +111,7 @@ export function Calculator() {
           </p>
           <div className="grid max-w-md grid-cols-2 gap-3">
             <label className="space-y-1 text-sm">
-              <span>Previous CGPA</span>
+              <span className="font-medium">Previous CGPA</span>
               <input
                 type="number"
                 step="0.01"
@@ -113,16 +119,18 @@ export function Calculator() {
                 max={5}
                 value={prevCgpa}
                 onChange={(event) => setPrevCgpa(event.target.value)}
+                placeholder="e.g. 4.25"
                 className={fieldClass}
               />
             </label>
             <label className="space-y-1 text-sm">
-              <span>Units completed</span>
+              <span className="font-medium">Units completed</span>
               <input
                 type="number"
                 min={0}
                 value={prevUnits}
                 onChange={(event) => setPrevUnits(event.target.value)}
+                placeholder="e.g. 48"
                 className={fieldClass}
               />
             </label>

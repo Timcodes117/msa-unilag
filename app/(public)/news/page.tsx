@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { NewsFeed, type BlogSlide, type FeedPost, type SideAccount, type SideFeature } from "@/components/news/social-feed";
-import { getAnnouncements, getAssociations, getBlogPosts, getEvents } from "@/lib/data/public";
+import { getAnnouncements, getAssociations, getBlogPosts, getEvents, getNewsCommentCounts } from "@/lib/data/public";
 
 export const metadata: Metadata = { title: "News & Announcements" };
 
 export default async function NewsPage() {
   const announcements = await getAnnouncements();
+  const commentCounts = await getNewsCommentCounts();
   const posts: FeedPost[] = [
     ...announcements.filter((item) => item.pinned),
     ...announcements.filter((item) => !item.pinned),
@@ -20,6 +21,7 @@ export default async function NewsPage() {
       ? { src: item.image.src, alt: item.image.alt, contain: /\.(png|webp)$/i.test(item.image.src) }
       : undefined,
     links: item.links,
+    commentCount: commentCounts[item.slug] ?? 0,
   }));
 
   const blog: BlogSlide[] = (await getBlogPosts()).slice(0, 6).map((post) => ({
