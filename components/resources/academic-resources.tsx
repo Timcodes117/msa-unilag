@@ -66,6 +66,15 @@ export function AcademicResources({
     departmentOf,
   );
 
+  // The first block of each department carries an anchor, so association cards can link straight to it.
+  const anchored = new Set<string>();
+  const anchorFor = (department: ResourceDepartment) => {
+    const key = department.slug || "faculty";
+    if (anchored.has(key)) return undefined;
+    anchored.add(key);
+    return `resources-${key}`;
+  };
+
   return (
     <div className="space-y-10">
       {folders.length ? (
@@ -93,13 +102,14 @@ export function AcademicResources({
                 </p>
               </>
             );
-            const className = "group flex flex-col rounded-[1.5rem] border border-border bg-white p-5 transition-colors";
+            const className = "group flex scroll-mt-28 flex-col rounded-[1.5rem] border border-border bg-white p-5 transition-colors";
+            const id = anchorFor(department);
             return item.url ? (
-              <a key={item.id} href={item.url} target="_blank" rel="noreferrer" className={`${className} hover:border-ink/30`}>
+              <a key={item.id} id={id} href={item.url} target="_blank" rel="noreferrer" className={`${className} hover:border-ink/30`}>
                 {card}
               </a>
             ) : (
-              <div key={item.id} className={className}>
+              <div key={item.id} id={id} className={className}>
                 {card}
               </div>
             );
@@ -114,7 +124,7 @@ export function AcademicResources({
         );
         const key = department.slug || "faculty";
         return (
-          <div key={key}>
+          <div key={key} id={anchorFor(department)} className="scroll-mt-28">
             <h3 className="font-display text-xl font-medium tracking-tight">
               {department.slug ? `${department.name} by year` : "By year"}
             </h3>
