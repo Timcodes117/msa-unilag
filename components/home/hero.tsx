@@ -1,8 +1,8 @@
 import { HeroCarousel, type HeroSlide } from "@/components/home/hero-carousel";
 import { ButtonLink } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
-import type { MsaEvent } from "@/lib/types";
-import { formatEventDate } from "@/lib/utils";
+import type { Announcement, MsaEvent } from "@/lib/types";
+import { formatDate, formatEventDate } from "@/lib/utils";
 
 const topicChips = [
   { href: "/about", label: "About" },
@@ -49,9 +49,31 @@ const toolSlides: HeroSlide[] = [
   },
 ];
 
-/** The next published event leads the carousel; with none, the carousel opens on the tools. */
-function slidesFor(next?: MsaEvent | null): HeroSlide[] {
-  if (!next) return [...toolSlides, eventsSlide];
+const newsAccent = {
+  src: "/ChromeNewsMegaphone.webp",
+  alt: "MSA news: newspaper, microphone and megaphone",
+  // The artwork is wide, so it gets a wider, shallower frame than the upright accents.
+  className: "pointer-events-none absolute -top-[18%] right-[1%] z-10 h-[140%] w-[52%] sm:right-[2%] sm:w-[46%] lg:-top-[30%] lg:h-[165%] lg:w-[34%]",
+};
+
+/** Features the pinned or newest notice; with none published, points to the news page. */
+function newsSlide(latest?: Announcement | null): HeroSlide {
+  if (!latest) {
+    return { href: "/news", title: "News", subtitle: "Notices from the executives", watermark: "NEWS", accent: newsAccent };
+  }
+  return {
+    href: `/news/${latest.slug}`,
+    title: latest.title,
+    subtitle: `${latest.pinned ? "Pinned notice" : "Latest notice"} · ${formatDate(latest.publishedAt)}`,
+    watermark: "NEWS",
+    accent: newsAccent,
+  };
+}
+
+/** The next published event leads the carousel, then the latest news; with no event, news leads. */
+function slidesFor(next?: MsaEvent | null, latest?: Announcement | null): HeroSlide[] {
+  const news = newsSlide(latest);
+  if (!next) return [news, ...toolSlides, eventsSlide];
   const lead: HeroSlide = {
     href: `/events/${next.slug}`,
     title: next.title,
@@ -59,13 +81,13 @@ function slidesFor(next?: MsaEvent | null): HeroSlide[] {
     watermark: "UP NEXT",
     accent: eventsSlide.accent,
   };
-  return [lead, ...toolSlides];
+  return [lead, news, ...toolSlides];
 }
 
-export function Hero({ nextEvent }: { nextEvent?: MsaEvent | null }) {
+export function Hero({ nextEvent, latestNews }: { nextEvent?: MsaEvent | null; latestNews?: Announcement | null }) {
   return (
     <section className="overflow-x-clip pb-16 pt-[calc(var(--header-h,5.5rem)+3.25rem)] sm:pb-20 sm:pt-[calc(var(--header-h,5.5rem)+3.75rem)] lg:pb-28 lg:pt-[calc(var(--header-h,5.5rem)+4.5rem)]">
-      <HeroCarousel slides={slidesFor(nextEvent)} />
+      <HeroCarousel slides={slidesFor(nextEvent, latestNews)} />
 
       <div className="mx-auto mt-8 max-w-[88rem] px-5 sm:mt-10 sm:px-8 lg:mt-12 lg:px-12">
         <div className="grid items-end gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-12">
