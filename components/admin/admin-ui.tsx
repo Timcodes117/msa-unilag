@@ -107,7 +107,7 @@ export function NotConnectedNotice() {
   return (
     <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-5 py-3 text-sm text-amber-900">
       <p>
-        {summary} Missing in the hosting settings:{" "}
+        {summary} Missing or wrong in the hosting settings:{" "}
         {missing.map((name, index) => (
           <span key={name}>
             {index ? ", " : null}

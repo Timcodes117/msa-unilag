@@ -37,6 +37,15 @@ function safeFilename(name: string) {
   return base || "upload";
 }
 
+function uploadHint(status: number, code?: string) {
+  if (code === "NoSuchBucket") return "Check R2_BUCKET_NAME matches the bucket's name.";
+  if (code === "SignatureDoesNotMatch") return "R2_SECRET_ACCESS_KEY doesn't match the access key.";
+  if (code === "InvalidAccessKeyId" || status === 401)
+    return "Check R2_ACCESS_KEY_ID (the S3 Access Key ID, not the token value) and that R2_ACCOUNT_ID is the same account. See Admin → Setup status.";
+  if (status === 403) return "The token may not have Object Read & Write on this bucket.";
+  return "";
+}
+
 export async function uploadR2Object(
   buffer: Buffer,
   filename: string,
@@ -86,7 +95,10 @@ export async function uploadR2Object(
   });
 
   if (!response.ok) {
-    throw new Error(`R2 upload failed (${response.status}).`);
+    // R2 answers with an S3-style XML error; its code says which setting is wrong.
+    const body = await response.text().catch(() => "");
+    const code = body.match(/<Code>([^<]+)<\/Code>/)?.[1];
+    throw new Error(`R2 upload failed (${response.status}${code ? `, ${code}` : ""}). ${uploadHint(response.status, code)}`.trim());
   }
 
   return { key, url: `${publicBase}/${key}` };
