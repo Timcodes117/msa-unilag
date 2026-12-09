@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Admin sign in", robots: { index: fal
 export default function AdminLoginPage() {
   return (
     <main className="flex min-h-screen flex-1 items-center justify-center bg-[#e8ecf3] px-6 py-16">
-      <div className="w-full max-w-sm rounded-[28px] bg-white p-8 shadow-[0_8px_40px_-12px_rgba(15,23,42,0.08)]">
+      <div className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-8">
         <Logo href={toPublicHref("/")} />
         <p className="mt-8 text-xs font-medium uppercase tracking-wide text-slate-500">Admin</p>
         <h1 className="mt-2 text-xl font-semibold text-slate-900">Sign in</h1>

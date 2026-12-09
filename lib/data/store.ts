@@ -2,6 +2,7 @@ import "server-only";
 import type { Document } from "mongodb";
 import { getDb, isMongoConfigured } from "@/integrations/mongodb/client";
 import * as source from "@/lib/data/seed";
+import { slugify } from "@/lib/slug";
 import type {
   ActivityEntry,
   AdminAccount,
@@ -9,6 +10,7 @@ import type {
   Association,
   BlogPost,
   Executive,
+  GalleryAlbum,
   GalleryItem,
   InfoPage,
   MsaEvent,
@@ -25,6 +27,7 @@ const SLUG_COLLECTIONS = {
   blogPosts: "blogPosts",
   events: "events",
   associations: "associations",
+  galleryAlbums: "galleryAlbums",
 } as const;
 
 const ID_COLLECTIONS = {
@@ -110,6 +113,59 @@ async function removeRetiredDemoRows() {
   await Promise.all(RETIRED_DEMO_ROWS.map(({ collection, filter }) => db.collection(collection).deleteMany(filter)));
 }
 
+/*
+ * Before albums, every gallery item stood alone with a free-text album name, and Drive
+ * links were items of their own. On the first run with albums, group the photos into
+ * albums by that name, and turn each Drive item into an album that links out.
+ */
+async function moveGalleryIntoAlbums() {
+  const db = await getDb();
+  const albumsCol = db.collection(SLUG_COLLECTIONS.galleryAlbums);
+  if ((await albumsCol.estimatedDocumentCount()) > 0) return;
+  const itemsCol = db.collection(ID_COLLECTIONS.galleryItems);
+  const items = (await itemsCol.find({ albumId: { $exists: false } }).toArray()).map((doc) => asItem<GalleryItem>(doc));
+  if (!items.length) return;
+
+  const now = new Date().toISOString();
+  const usedSlugs = new Set<string>();
+  const uniqueSlug = (title: string) => {
+    const base = slugify(title);
+    let slug = base;
+    for (let n = 2; usedSlugs.has(slug); n += 1) slug = `${base}-${n}`;
+    usedSlugs.add(slug);
+    return slug;
+  };
+  const albums = new Map<string, GalleryAlbum>();
+  let order = 0;
+
+  for (const item of items) {
+    if (item.source?.type === "drive") {
+      const album: GalleryAlbum = {
+        id: crypto.randomUUID(),
+        slug: uniqueSlug(item.title),
+        title: item.title,
+        ...(item.kind === "video" ? { videoUrl: item.source.url } : { driveUrl: item.source.url }),
+        status: item.status,
+        createdAt: now,
+        updatedAt: now,
+      };
+      await albumsCol.insertOne({ ...album });
+      await itemsCol.deleteOne({ id: item.id });
+      continue;
+    }
+    const name = item.album?.trim() || "Photos";
+    let album = albums.get(name.toLowerCase());
+    if (!album) {
+      album = { id: crypto.randomUUID(), slug: uniqueSlug(name), title: name, status: "draft", createdAt: now, updatedAt: now };
+      albums.set(name.toLowerCase(), album);
+    }
+    if (item.status === "published" && item.source) album.status = "published";
+    if (!album.coverId && item.source) album.coverId = item.id;
+    await itemsCol.updateOne({ id: item.id }, { $set: { albumId: album.id, order: order++ } });
+  }
+  if (albums.size) await albumsCol.insertMany([...albums.values()].map((album) => ({ ...album })));
+}
+
 async function prepareStore() {
   const db = await getDb();
 
@@ -133,21 +189,25 @@ async function prepareStore() {
       );
     }),
   );
+  await db.collection(ID_COLLECTIONS.galleryItems).createIndexes([{ key: { albumId: 1, order: 1 } }]);
   await db.collection(PAGES).createIndexes([{ key: { slug: 1 }, unique: true }]);
   await db.collection(SETTINGS).createIndexes([{ key: { id: 1 }, unique: true }]);
   await db.collection(COMMENTS).createIndexes([
     { key: { id: 1 }, unique: true },
     { key: { slug: 1, createdAt: 1 } },
+    { key: { parentId: 1 } },
   ]);
   await db.collection(ACTIVITY).createIndexes([{ key: { at: -1 } }, { key: { id: 1 }, unique: true }]);
 
   await removeRetiredDemoRows();
+  await moveGalleryIntoAlbums();
 
   await seedIfEmpty(SLUG_COLLECTIONS.announcements, source.announcements);
   await seedIfEmpty(SLUG_COLLECTIONS.blogPosts, source.blogPosts);
   await seedIfEmpty(SLUG_COLLECTIONS.events, source.events);
   await seedIfEmpty(SLUG_COLLECTIONS.associations, source.associations);
   await seedIfEmpty(ID_COLLECTIONS.executives, source.executives);
+  await seedIfEmpty(SLUG_COLLECTIONS.galleryAlbums, source.galleryAlbums);
   await seedIfEmpty(ID_COLLECTIONS.galleryItems, source.galleryItems);
   await seedIfEmpty(ID_COLLECTIONS.sponsors, source.sponsors);
   await seedIfEmpty(ID_COLLECTIONS.pastQuestions, source.pastQuestions);
@@ -243,6 +303,47 @@ export async function listAssociations() {
 
 export async function listGalleryItems() {
   return listAll<GalleryItem>(ID_COLLECTIONS.galleryItems, source.galleryItems);
+}
+
+export async function listGalleryAlbums() {
+  const items = await listAll<GalleryAlbum>(SLUG_COLLECTIONS.galleryAlbums, source.galleryAlbums);
+  return [...items].sort(
+    (a, b) => (b.takenAt ?? "").localeCompare(a.takenAt ?? "") || b.createdAt.localeCompare(a.createdAt),
+  );
+}
+
+export async function getGalleryAlbumById(id: string) {
+  return findById<GalleryAlbum>(SLUG_COLLECTIONS.galleryAlbums, id, source.galleryAlbums);
+}
+
+export async function listAlbumPhotos(albumId: string) {
+  const items = isMongoConfigured()
+    ? await (async () => {
+        await ensureReady();
+        const docs = await (await getDb()).collection(ID_COLLECTIONS.galleryItems).find({ albumId }).toArray();
+        return docs.map((doc) => asItem<GalleryItem>(doc));
+      })()
+    : source.galleryItems.filter((item) => item.albumId === albumId);
+  return [...items].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+}
+
+export async function upsertGalleryAlbum(item: GalleryAlbum) {
+  await upsertBySlug(SLUG_COLLECTIONS.galleryAlbums, item, "album");
+}
+
+/** Removes the album and every photo record in it. Files stay in R2. */
+export async function deleteGalleryAlbumById(id: string) {
+  await removeById(SLUG_COLLECTIONS.galleryAlbums, id);
+  await (await getDb()).collection(ID_COLLECTIONS.galleryItems).deleteMany({ albumId: id });
+}
+
+export async function insertGalleryItems(items: GalleryItem[]) {
+  if (!isMongoConfigured()) {
+    throw new Error("Database is not connected. Set MONGODB_URI to save changes.");
+  }
+  if (!items.length) return;
+  await ensureReady();
+  await (await getDb()).collection(ID_COLLECTIONS.galleryItems).insertMany(items.map((item) => ({ ...item })));
 }
 
 export async function listSponsors() {
@@ -456,12 +557,25 @@ export async function listRecentNewsComments(limit = 500) {
   return docs.map((doc) => asItem<NewsComment>(doc));
 }
 
-/** Deletes one comment and returns the notice slug it was on, so the caller can refresh that thread. */
+export async function getNewsCommentById(id: string) {
+  if (!isMongoConfigured()) return null;
+  await ensureReady();
+  const doc = await (await getDb()).collection(COMMENTS).findOne({ id });
+  return doc ? asItem<NewsComment>(doc) : null;
+}
+
+/**
+ * Deletes one comment, and its replies when it is a top-level comment.
+ * Returns the notice slug it was on, so the caller can refresh that thread.
+ */
 export async function deleteNewsCommentById(id: string) {
   if (!isMongoConfigured()) {
     throw new Error("Database is not connected. Set MONGODB_URI to save changes.");
   }
   await ensureReady();
-  const doc = await (await getDb()).collection(COMMENTS).findOneAndDelete({ id });
-  return doc ? asItem<NewsComment>(doc).slug : null;
+  const col = (await getDb()).collection(COMMENTS);
+  const doc = await col.findOneAndDelete({ id });
+  if (!doc) return null;
+  await col.deleteMany({ parentId: id });
+  return asItem<NewsComment>(doc).slug;
 }

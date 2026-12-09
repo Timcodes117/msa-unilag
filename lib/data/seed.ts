@@ -5,6 +5,7 @@ import type {
   Association,
   BlogPost,
   Executive,
+  GalleryAlbum,
   GalleryItem,
   InfoPage,
   MsaEvent,
@@ -350,7 +351,7 @@ export const associations: Association[] = [
   },
 ];
 
-export const galleryItems: GalleryItem[] = [
+const seedGalleryItems: GalleryItem[] = [
   {
     id: "photo-iddera",
     title: "MSA × Iddera partnership",
@@ -408,6 +409,44 @@ export const galleryItems: GalleryItem[] = [
     status: "published",
   },
 ];
+
+export const galleryAlbums: GalleryAlbum[] = [
+  {
+    id: "album-partnerships",
+    slug: "partnerships",
+    title: "Partnerships",
+    description: "Organisations working with MSA for students.",
+    coverId: "photo-iddera",
+    status: "published",
+    ...stamp,
+  },
+  {
+    id: "album-msa-graphics",
+    slug: "msa-graphics",
+    title: "MSA graphics",
+    description: "Notices and campaign graphics from the executive council.",
+    coverId: "photo-welcome-back",
+    status: "published",
+    ...stamp,
+  },
+  {
+    id: "album-campus",
+    slug: "campus",
+    title: "Campus",
+    description: "The University of Lagos, Akoka.",
+    coverId: "photo-campus-senate",
+    status: "published",
+    ...stamp,
+  },
+];
+
+const albumIdByName = new Map(galleryAlbums.map((album) => [album.title, album.id]));
+
+export const galleryItems: GalleryItem[] = seedGalleryItems.map((item, order) => ({
+  ...item,
+  albumId: albumIdByName.get(item.album ?? ""),
+  order,
+}));
 
 export const sponsors: Sponsor[] = [
   {

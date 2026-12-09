@@ -7,7 +7,7 @@ import {
   getBlogPostById,
   getEventById,
   getExecutiveById,
-  getGalleryItemById,
+  getGalleryAlbumById,
   getInfoPageBySlug,
   getPastQuestionById,
   getSettingsRecord,
@@ -20,6 +20,8 @@ import {
   listBlogPosts,
   listEvents,
   listExecutives,
+  listAlbumPhotos,
+  listGalleryAlbums,
   listGalleryItems,
   listInfoPages,
   listPastQuestions,
@@ -34,7 +36,7 @@ export async function getAdminContent() {
     events,
     executives,
     associations,
-    galleryItems,
+    galleryAlbums,
     sponsors,
     pastQuestions,
     infoPages,
@@ -47,7 +49,7 @@ export async function getAdminContent() {
     listEvents(),
     listExecutives(),
     listAssociations(),
-    listGalleryItems(),
+    listGalleryAlbums(),
     listSponsors(),
     listPastQuestions(),
     listInfoPages(),
@@ -61,7 +63,7 @@ export async function getAdminContent() {
     events,
     executives,
     associations,
-    galleryItems,
+    galleryAlbums,
     sponsors,
     pastQuestions,
     infoPages,
@@ -96,9 +98,34 @@ export async function getAdminAssociation(id: string) {
   return getAssociationById(id);
 }
 
-export async function getAdminGalleryItem(id: string) {
+export type AdminAlbumCard = Awaited<ReturnType<typeof getAdminGallery>>[number];
+
+/** Every album, newest first, with its photo count and cover image. */
+export async function getAdminGallery() {
   await requireAdmin();
-  return getGalleryItemById(id);
+  const [albums, items] = await Promise.all([listGalleryAlbums(), listGalleryItems()]);
+  const byAlbum = Map.groupBy(items, (item) => item.albumId ?? "");
+  return albums.map((album) => {
+    const photos = (byAlbum.get(album.id) ?? []).filter((item) => item.source?.type === "upload");
+    const cover = photos.find((item) => item.id === album.coverId) ?? photos.sort((a, b) => (a.order ?? 0) - (b.order ?? 0))[0];
+    return {
+      ...album,
+      photoCount: photos.length,
+      coverSrc: cover?.source?.type === "upload" ? cover.source.src : null,
+    };
+  });
+}
+
+export async function getAdminAlbum(id: string) {
+  await requireAdmin();
+  const album = await getGalleryAlbumById(id);
+  if (!album) return null;
+  const photos = (await listAlbumPhotos(id)).flatMap((item) =>
+    item.source?.type === "upload"
+      ? [{ id: item.id, caption: item.title, src: item.source.src, kind: item.kind ?? ("image" as const) }]
+      : [],
+  );
+  return { album, photos };
 }
 
 export async function getAdminSponsor(id: string) {
@@ -125,5 +152,15 @@ export async function getAdminComments() {
   await requireAdmin();
   const [comments, announcements] = await Promise.all([listRecentNewsComments(), listAnnouncements()]);
   const titles = new Map(announcements.map((item) => [item.slug, item.title]));
-  return comments.map((comment) => ({ ...comment, noticeTitle: titles.get(comment.slug) ?? null }));
+  const names = new Map(comments.map((comment) => [comment.id, comment.name]));
+  const replyCounts = new Map<string, number>();
+  for (const comment of comments) {
+    if (comment.parentId) replyCounts.set(comment.parentId, (replyCounts.get(comment.parentId) ?? 0) + 1);
+  }
+  return comments.map((comment) => ({
+    ...comment,
+    noticeTitle: titles.get(comment.slug) ?? null,
+    replyingTo: comment.parentId ? (comment.replyToName ?? names.get(comment.parentId) ?? "a removed comment") : null,
+    replyCount: replyCounts.get(comment.id) ?? 0,
+  }));
 }

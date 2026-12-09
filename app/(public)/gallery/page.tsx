@@ -2,58 +2,49 @@ import type { Metadata } from "next";
 import { GalleryAlbum } from "@/components/gallery/gallery-album";
 import { PageHeader, Section } from "@/components/layout/container";
 import { EmptyState } from "@/components/ui/placeholder";
-import { getGalleryItems } from "@/lib/data/public";
+import { getGalleryAlbums } from "@/lib/data/public";
+import { formatDate } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Gallery" };
 
+const linkClass =
+  "inline-flex h-10 items-center rounded-full border border-ink/15 bg-white px-4 text-sm font-medium text-ink hover:bg-wash";
+
 export default async function GalleryPage() {
-  const items = await getGalleryItems();
-  const uploaded = items.filter((item) => item.source?.type === "upload");
-  const drive = items.filter((item) => item.source?.type === "drive");
-  const albums = Map.groupBy(uploaded, (item) => item.album ?? "Other");
+  const albums = await getGalleryAlbums();
 
   return (
     <>
-      <PageHeader
-        eyebrow="Updates"
-        title="Gallery"
-        description="Photos and media from MSA events and activities."
-      />
-      {uploaded.length ? (
-        [...albums].map(([album, albumItems]) => (
-          <Section key={album} title={album}>
+      <PageHeader eyebrow="Updates" title="Gallery" description="Photos and media from MSA events and activities." />
+      {albums.map(({ album, photos }) => (
+        <Section key={album.id} id={album.slug} title={album.title}>
+          {album.takenAt || album.description ? (
+            <p className="-mt-3 mb-6 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
+              {[album.takenAt ? formatDate(album.takenAt) : null, album.description].filter(Boolean).join(" · ")}
+            </p>
+          ) : null}
+          {photos.length ? (
             <GalleryAlbum
-              items={albumItems.flatMap((item) =>
-                item.source?.type === "upload"
-                  ? [{ id: item.id, title: item.title, src: item.source.src, kind: item.kind ?? "image" }]
-                  : [],
-              )}
+              items={photos.map((photo) => ({ ...photo, title: photo.caption || album.title, caption: photo.caption || undefined }))}
             />
-          </Section>
-        ))
-      ) : null}
-      {drive.length ? (
-        <Section title="Drive albums">
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {drive.map((item) => (
-              <li key={item.id}>
-                <a
-                  href={item.source?.type === "drive" ? item.source.url : undefined}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block rounded-[1.5rem] border border-ink/10 bg-white px-5 py-4 text-sm font-medium text-ink hover:bg-wash"
-                >
-                  {item.title}
-                  <span className="mt-1 block text-xs font-normal text-muted-foreground">
-                    {item.kind === "video" ? "Video" : "Album"} · Google Drive
-                  </span>
+          ) : null}
+          {album.driveUrl || album.videoUrl ? (
+            <div className="mt-6 flex flex-wrap gap-3">
+              {album.driveUrl ? (
+                <a href={album.driveUrl} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                  See the full album on Google Drive ↗
                 </a>
-              </li>
-            ))}
-          </ul>
+              ) : null}
+              {album.videoUrl ? (
+                <a href={album.videoUrl} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                  Watch the video ↗
+                </a>
+              ) : null}
+            </div>
+          ) : null}
         </Section>
-      ) : null}
-      {!uploaded.length && !drive.length ? (
+      ))}
+      {!albums.length ? (
         <Section>
           <EmptyState title="No photos yet" />
         </Section>

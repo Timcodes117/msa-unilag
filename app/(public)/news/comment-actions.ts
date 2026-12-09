@@ -1,9 +1,8 @@
 "use server";
 
 import { updateTag } from "next/cache";
-import { redirect } from "next/navigation";
 import { getAnnouncement } from "@/lib/data/public";
-import { insertNewsComment } from "@/lib/data/store";
+import { getNewsCommentById, insertNewsComment } from "@/lib/data/store";
 import type { NewsComment } from "@/lib/types";
 
 export type CommentActionState = { error: string | null; comment?: NewsComment };
@@ -30,7 +29,7 @@ export async function postNewsComment(
   try {
     // Hidden field people never see; bots that fill every input get a quiet no-op.
     if (String(formData.get("website") ?? "").trim()) {
-      redirect(`/news/${slug}#comments`);
+      return { error: null };
     }
     const name = clean(String(formData.get("name") ?? ""), 40);
     const message = String(formData.get("message") ?? "")
@@ -50,9 +49,23 @@ export async function postNewsComment(
       return { error: "This notice is not available for comments." };
     }
 
+    // A reply to a reply joins the same thread, so threads stay one level deep.
+    let parentId: string | undefined;
+    let replyToName: string | undefined;
+    const replyTo = String(formData.get("parentId") ?? "").trim();
+    if (replyTo) {
+      const parent = await getNewsCommentById(replyTo);
+      if (!parent || parent.slug !== slug) {
+        return { error: "The comment you were replying to has been removed." };
+      }
+      parentId = parent.parentId ?? parent.id;
+      replyToName = parent.name;
+    }
+
     const comment: NewsComment = {
       id: crypto.randomUUID(),
       slug,
+      ...(parentId ? { parentId, replyToName } : {}),
       name,
       message,
       createdAt: new Date().toISOString(),
@@ -61,7 +74,8 @@ export async function postNewsComment(
     await insertNewsComment(comment);
     updateTag("comments");
     updateTag(`comments:${slug}`);
-    redirect(`/news/${slug}#comments`);
+    // updateTag refreshes this page in the same response, so the new comment shows without a reload.
+    return { error: null, comment };
   } catch (error) {
     if (isNextControlFlow(error)) throw error;
     return {
