@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useActionState, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useActionState, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { postNewsComment, type CommentActionState } from "@/app/(public)/news/comment-actions";
 import type { NewsComment } from "@/lib/types";
 import { fieldClass, formatDate, initials, textareaClass } from "@/lib/utils";
@@ -359,6 +359,15 @@ export function NewsFeed({
   );
 }
 
+function subscribeToStorage(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  return () => window.removeEventListener("storage", onChange);
+}
+
+function readStoredName() {
+  return window.localStorage.getItem(NAME_KEY) ?? "";
+}
+
 function rememberName(value: string) {
   const name = value.trim();
   if (name) window.localStorage.setItem(NAME_KEY, name);
@@ -387,12 +396,10 @@ function CommentForm({
     );
     return () => window.cancelAnimationFrame(frame);
   }, [postedId]);
-  const [name, setName] = useState("");
-
-  useEffect(() => {
-    const stored = window.localStorage.getItem(NAME_KEY);
-    if (stored) setName(stored);
-  }, []);
+  // The name remembered from an earlier comment fills the field until the visitor types their own.
+  const storedName = useSyncExternalStore(subscribeToStorage, readStoredName, () => "");
+  const [typedName, setTypedName] = useState<string | null>(null);
+  const name = typedName ?? storedName;
 
   return (
     <form
@@ -426,7 +433,7 @@ function CommentForm({
           minLength={2}
           maxLength={40}
           value={name}
-          onChange={(event) => setName(event.target.value)}
+          onChange={(event) => setTypedName(event.target.value)}
           onBlur={(event) => rememberName(event.target.value)}
           placeholder="Your name"
           autoComplete="nickname"
