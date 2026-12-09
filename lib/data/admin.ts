@@ -14,6 +14,7 @@ import {
   getSponsorById,
   listActivity,
   listAdminAccounts,
+  listRecentNewsComments,
   listAnnouncements,
   listAssociations,
   listBlogPosts,
@@ -118,4 +119,11 @@ export async function getAdminInfoPage(slug: string) {
 export async function getAdminAccount(id: string) {
   await requireAdmin();
   return getAdminAccountById(id);
+}
+
+export async function getAdminComments() {
+  await requireAdmin();
+  const [comments, announcements] = await Promise.all([listRecentNewsComments(), listAnnouncements()]);
+  const titles = new Map(announcements.map((item) => [item.slug, item.title]));
+  return comments.map((comment) => ({ ...comment, noticeTitle: titles.get(comment.slug) ?? null }));
 }

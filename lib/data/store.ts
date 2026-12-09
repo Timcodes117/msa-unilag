@@ -448,3 +448,20 @@ export async function insertNewsComment(comment: NewsComment) {
   await ensureReady();
   await (await getDb()).collection(COMMENTS).insertOne({ ...comment });
 }
+
+export async function listRecentNewsComments(limit = 500) {
+  if (!isMongoConfigured()) return [] as NewsComment[];
+  await ensureReady();
+  const docs = await (await getDb()).collection(COMMENTS).find().sort({ createdAt: -1 }).limit(limit).toArray();
+  return docs.map((doc) => asItem<NewsComment>(doc));
+}
+
+/** Deletes one comment and returns the notice slug it was on, so the caller can refresh that thread. */
+export async function deleteNewsCommentById(id: string) {
+  if (!isMongoConfigured()) {
+    throw new Error("Database is not connected. Set MONGODB_URI to save changes.");
+  }
+  await ensureReady();
+  const doc = await (await getDb()).collection(COMMENTS).findOneAndDelete({ id });
+  return doc ? asItem<NewsComment>(doc).slug : null;
+}
