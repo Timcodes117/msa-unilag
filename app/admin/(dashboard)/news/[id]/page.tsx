@@ -4,6 +4,9 @@ import { AnnouncementForm } from "@/components/admin/announcement-form";
 import { EditorHeader } from "@/components/admin/editor-field";
 import { getAdminAnnouncement } from "@/lib/data/admin";
 
+/** Admin pages read the sign-in cookie for every request, so navigating to one may wait for the server. */
+export const instant = false;
+
 export const metadata: Metadata = { title: "Edit announcement" };
 
 export default async function EditAnnouncementPage({ params }: { params: Promise<{ id: string }> }) {

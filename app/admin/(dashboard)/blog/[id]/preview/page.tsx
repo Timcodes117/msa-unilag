@@ -4,6 +4,9 @@ import { Article } from "@/components/layout/article";
 import { getAdminBlogPost } from "@/lib/data/admin";
 import { formatDate } from "@/lib/utils";
 
+/** Admin pages read the sign-in cookie for every request, so navigating to one may wait for the server. */
+export const instant = false;
+
 export const metadata: Metadata = { title: "Preview post" };
 
 export default async function PreviewBlogPage({ params }: { params: Promise<{ id: string }> }) {

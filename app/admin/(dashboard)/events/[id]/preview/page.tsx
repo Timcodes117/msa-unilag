@@ -5,6 +5,9 @@ import { getAdminEvent } from "@/lib/data/admin";
 import { photos } from "@/lib/media";
 import { formatEventDate } from "@/lib/utils";
 
+/** Admin pages read the sign-in cookie for every request, so navigating to one may wait for the server. */
+export const instant = false;
+
 export const metadata: Metadata = { title: "Preview event" };
 
 export default async function PreviewEventPage({ params }: { params: Promise<{ id: string }> }) {

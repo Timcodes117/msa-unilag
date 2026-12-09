@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { staticSlugParams } from "@/lib/slug";
 import { NewsThread, type FeedPost } from "@/components/news/social-feed";
 import { getAnnouncement, getAnnouncements, getNewsComments } from "@/lib/data/public";
@@ -13,7 +14,29 @@ export async function generateMetadata({ params }: PageProps<"/news/[slug]">): P
   return item ? { title: item.title, description: item.summary } : {};
 }
 
-export default async function AnnouncementPage({ params }: PageProps<"/news/[slug]">) {
+export default function AnnouncementPage({ params }: PageProps<"/news/[slug]">) {
+  return (
+    <div className="bg-white">
+      <Suspense fallback={<NoticeSkeleton />}>
+        <Announcement params={params} />
+      </Suspense>
+    </div>
+  );
+}
+
+function NoticeSkeleton() {
+  return (
+    <div aria-hidden className="mx-auto max-w-2xl animate-pulse space-y-4 px-4 py-10">
+      <div className="h-4 w-32 rounded bg-slate-100" />
+      <div className="h-7 w-3/4 rounded bg-slate-100" />
+      <div className="h-4 w-full rounded bg-slate-100" />
+      <div className="h-4 w-5/6 rounded bg-slate-100" />
+      <div className="h-64 w-full rounded-xl bg-slate-100" />
+    </div>
+  );
+}
+
+async function Announcement({ params }: { params: PageProps<"/news/[slug]">["params"] }) {
   const slug = (await params).slug;
   const item = await getAnnouncement(slug);
   if (!item) notFound();
@@ -33,9 +56,5 @@ export default async function AnnouncementPage({ params }: PageProps<"/news/[slu
     commentCount: comments.length,
   };
 
-  return (
-    <div className="bg-white">
-      <NewsThread post={post} comments={comments} />
-    </div>
-  );
+  return <NewsThread post={post} comments={comments} />;
 }

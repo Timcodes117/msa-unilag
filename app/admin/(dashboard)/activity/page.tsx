@@ -4,6 +4,9 @@ import { getAdminContent } from "@/lib/data/admin";
 import { listActivity } from "@/lib/data/store";
 import { formatDate } from "@/lib/utils";
 
+/** Admin pages read the sign-in cookie for every request, so navigating to one may wait for the server. */
+export const instant = false;
+
 export const metadata: Metadata = { title: "Activity" };
 
 export default async function AdminActivityPage() {

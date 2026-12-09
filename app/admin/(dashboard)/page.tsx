@@ -4,6 +4,9 @@ import { getAdminContent } from "@/lib/data/admin";
 import { formatDate } from "@/lib/utils";
 import { toAdminHref } from "@/lib/urls";
 
+/** Admin pages read the sign-in cookie for every request, so navigating to one may wait for the server. */
+export const instant = false;
+
 export default async function AdminOverviewPage() {
   const content = await getAdminContent();
 

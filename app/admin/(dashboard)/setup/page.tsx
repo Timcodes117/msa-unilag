@@ -4,6 +4,9 @@ import { AdminPageHeader } from "@/components/admin/admin-ui";
 import { pingDatabase } from "@/integrations/mongodb/client";
 import { getSetupStatus, type SettingCheck } from "@/lib/setup-status";
 
+/** Admin pages read the sign-in cookie for every request, so navigating to one may wait for the server. */
+export const instant = false;
+
 export const metadata: Metadata = { title: "Setup status" };
 
 function Pill({ ok, children }: { ok: boolean; children: string }) {

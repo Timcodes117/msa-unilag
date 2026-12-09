@@ -2,6 +2,7 @@ import "server-only";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { SESSION_COOKIE } from "./session-cookie";
 import { adminLoginHref } from "./urls";
 
@@ -57,7 +58,10 @@ function verifySessionToken(token: string): AdminSession | null {
 
 export async function getAdminSession() {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
-  return token ? verifySessionToken(token) : null;
+  if (!token) return null;
+  // The expiry check reads the clock, so it must run for a real request, not while prerendering.
+  await connection();
+  return verifySessionToken(token);
 }
 
 /** Call at the top of every admin page, data getter, and Server Action. */

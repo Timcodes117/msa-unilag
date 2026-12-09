@@ -7,6 +7,9 @@ import { getAdminGallery } from "@/lib/data/admin";
 import { formatDate, matchesQuery } from "@/lib/utils";
 import { toAdminHref } from "@/lib/urls";
 
+/** Admin pages read the sign-in cookie for every request, so navigating to one may wait for the server. */
+export const instant = false;
+
 export const metadata: Metadata = { title: "Gallery" };
 
 const card = "rounded-xl border border-slate-200 bg-white";
