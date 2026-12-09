@@ -11,12 +11,13 @@ import type {
   PastQuestion,
   SiteSettings,
   Sponsor,
-} from "./types";
-import { site } from "./site";
+} from "@/lib/types";
+import { site } from "@/lib/site";
 
 /*
- * Working content for the public site until MSA supplies a final copy deck.
- * Swap this module for a database later; pages already read through lib/data/public.ts.
+ * Launch content. On first connection the store copies these into empty Atlas collections;
+ * after that the admin dashboard is the source of truth and this file is not read again.
+ * Only real MSA content belongs here.
  */
 
 const stamp = { createdAt: "2026-10-01T09:00:00.000Z", updatedAt: "2026-10-01T09:00:00.000Z" };
@@ -161,126 +162,9 @@ Abigael, MSA Public Relations Officer. Toyin, MSA Sport Secretary 26/27.`,
     createdAt: "2026-10-21T10:00:00.000Z",
     updatedAt: "2026-10-21T10:00:00.000Z",
   },
-  {
-    id: "ann-1",
-    slug: "welcome-to-the-new-msa-website",
-    status: "published",
-    title: "The MSA website is open to everyone",
-    summary: "News, events, leadership and academic tools are public. No student login required.",
-    body: `The Management Students Association website has been rebuilt so every visitor can find official information without an account. News, events, leadership, the constitution, past questions and the CGPA calculator are all available from the first page.
-
-This is a public-first site. If you are a student in the Faculty of Management Sciences, a parent, a prospective student or a partner, you should be able to read what MSA is doing without being asked to sign in.
-
-If a notice looks out of date, write to the association through the contacts on this site. The secretariat will correct it on the news page.`,
-    publishedAt: "2026-10-10T09:00:00.000Z",
-    ...stamp,
-  },
-  {
-    id: "ann-2",
-    slug: "sample-academic-notice",
-    status: "draft",
-    title: "Academic calendar reminder for Harmattan semester",
-    summary: "Lectures, continuous assessment and faculty activities for the current session.",
-    body: `The Harmattan semester is underway. Students should confirm course registrations, attend lectures as scheduled and watch this site for faculty-wide notices from MSA.
-
-Continuous assessment dates are set by departments. If your departmental association publishes a test timetable, treat that as the working list until the faculty office issues a combined calendar.
-
-MSA will post reminders here for association-wide academic briefings, past-question uploads and calculator workshops. Departmental notices still sit with your class representatives.`,
-    publishedAt: "2026-10-05T09:00:00.000Z",
-    ...stamp,
-  },
-  {
-    id: "ann-4",
-    slug: "faculty-week-volunteers",
-    status: "draft",
-    title: "Call for Faculty Week volunteers",
-    summary: "Join the planning teams for programmes, publicity, welfare and protocol.",
-    body: `Faculty Week is one of the largest gatherings of management students on campus. MSA is opening volunteer slots for programmes, publicity, welfare, protocol and logistics.
-
-Volunteers should be registered students of the Faculty of Management Sciences and available for planning meetings in the weeks leading up to the event. No prior executive experience is required.
-
-Interest should be sent through your departmental association or the MSA public relations desk. Names of confirmed volunteers will be published with the full Faculty Week programme.`,
-    publishedAt: "2026-09-22T09:00:00.000Z",
-    ...stamp,
-  },
-  {
-    id: "ann-5",
-    slug: "cgpa-calculator-is-live",
-    status: "published",
-    title: "CGPA calculator is live for every visitor",
-    summary: "Work out semester GPA and cumulative CGPA on a 5-point scale, free and without sign-in.",
-    body: `The CGPA calculator on this site is free. Enter this semester's units and grades, optionally add your previous CGPA and total units, and you will see both semester GPA and cumulative CGPA.
-
-The scale used here is the five-point scale common across the University of Lagos. It is a working tool for students, not an official transcript. Your departmental result remains the record that counts.
-
-If the scale or rounding rules need to change after MSA confirms faculty policy, the calculator will be updated and a notice will be posted here.`,
-    publishedAt: "2026-09-18T09:00:00.000Z",
-    ...stamp,
-  },
-  {
-    id: "ann-3",
-    slug: "unpublished-draft",
-    status: "draft",
-    title: "Draft: executive handing-over notes",
-    summary: "Internal draft for the admin dashboard only.",
-    body: `This draft is not visible to the public. It is here so administrators can see how unpublished announcements are kept off the site until they are ready.`,
-    publishedAt: "2026-10-12T09:00:00.000Z",
-    ...stamp,
-  },
 ];
 
-export const blogPosts: BlogPost[] = [
-  {
-    id: "post-1",
-    slug: "sample-blog-post",
-    status: "published",
-    title: "How to read your CGPA without panic",
-    excerpt: "A calm walkthrough of units, grade points and what the number on this site actually means.",
-    body: `A CGPA is a running average, not a verdict on the rest of your degree. It moves when you add a new semester of units. A difficult Harmattan does not lock the number forever.
-
-Start with this semester. List each course, the credit units and the grade. The calculator on this site turns those into a semester GPA. If you also enter the CGPA and units you already have, it will show a new cumulative figure.
-
-Treat the result as a planning number. It helps you see how a set of grades would land. It does not replace your departmental spreadsheet or the official result that comes from the university.
-
-If you are close to a class of degree boundary, talk to a course adviser. Small changes in units and grades matter more than a slogan about working harder.`,
-    author: "MSA Academic Desk",
-    publishedAt: "2026-10-08T09:00:00.000Z",
-    coverImage: "/IridescentCalculator.png",
-    ...stamp,
-  },
-  {
-    id: "post-2",
-    slug: "another-sample-post",
-    status: "published",
-    title: "A week in the Faculty of Management Sciences",
-    excerpt: "Lectures, association meetings and the quieter corners of Akoka campus.",
-    body: `Most weeks in the faculty are a mix of lectures, group work and association meetings. Mornings fill the lecture rooms. Afternoons often belong to departmental associations and MSA desks that sit between classes.
-
-If you are new, the useful habit is simple: know where your next lecture is, know who your class representative is, and know where MSA posts notices. This website is one of those noticeboards. The others are still WhatsApp groups and faculty boards.
-
-Campus is quieter on some afternoons than Instagram suggests. That is a good time for the library, past questions and the calculator. Faculty Week and sports days are the loud exception, not the everyday rhythm.`,
-    author: "MSA Editorial Team",
-    publishedAt: "2026-09-28T09:00:00.000Z",
-    coverImage: "/campus/senate-house.jpg",
-    ...stamp,
-  },
-  {
-    id: "post-3",
-    slug: "why-the-constitution-matters",
-    status: "published",
-    title: "Why students should actually read the constitution",
-    excerpt: "Elections, dues, impeachment and meetings are written down. The document is public for a reason.",
-    body: `Student associations run on memory until they do not. Then people reach for the constitution. It sets who can vote, how executives are chosen, how money is reported and how a meeting is properly called.
-
-You do not need to memorise it. You should know it exists, that it is public, and that arguments about elections or dues have a written reference. MSA is putting that document on this site so nobody has to ask a friend for a PDF.
-
-If a clause is unclear, that is a question for a general meeting, not a rumour. Read the full document on the constitution page.`,
-    author: "MSA Secretariat",
-    publishedAt: "2026-09-12T09:00:00.000Z",
-    coverImage: "/campus/unilag-gate.jpg",
-    ...stamp,
-  },
-];
+export const blogPosts: BlogPost[] = [];
 
 export const events: MsaEvent[] = [
   {
@@ -303,82 +187,6 @@ Abigael, MSA Public Relations Officer. Toyin, MSA Sport Secretary 26/27.`,
     },
     createdAt: "2026-10-21T10:00:00.000Z",
     updatedAt: "2026-10-21T10:00:00.000Z",
-  },
-  {
-    id: "event-1",
-    slug: "sample-upcoming-event",
-    status: "draft",
-    title: "MSA Town Hall",
-    summary: "Open briefing on the session plan, faculty week and student welfare.",
-    body: `The town hall is open to every student in the Faculty of Management Sciences. Executives will walk through the session plan, Faculty Week, welfare support and how to reach the association.
-
-Bring questions. This is a meeting, not a rally. Time is set aside for departmental associations to raise issues that affect more than one class.
-
-If you cannot attend, a written summary will be published on the news page afterwards.`,
-    startsAt: "2026-11-20T10:00:00.000Z",
-    endsAt: "2026-11-20T14:00:00.000Z",
-    location: "Faculty of Management Sciences Lecture Theatre, Akoka",
-    ...stamp,
-  },
-  {
-    id: "event-3",
-    slug: "faculty-week-2026",
-    status: "published",
-    title: "Faculty Week 2026",
-    summary: "A week of academic, social and sporting programmes for management students.",
-    body: `Faculty Week brings the departments of the Faculty of Management Sciences together for lectures, competitions, service projects and social programmes.
-
-The detailed timetable will be published as each day is confirmed. Expect an opening lecture, departmental showcases, a career conversation and a closing social.
-
-Volunteers and departmental contingents should watch the news page for call-ups. Visitors from other faculties are welcome to public sessions.`,
-    startsAt: "2026-12-01T09:00:00.000Z",
-    endsAt: "2026-12-05T18:00:00.000Z",
-    location: "Faculty of Management Sciences, University of Lagos",
-    ...stamp,
-  },
-  {
-    id: "event-4",
-    slug: "career-conversation",
-    status: "draft",
-    title: "Career conversation: internships and first roles",
-    summary: "Practitioners and alumni on internships, NYSC placements and first jobs.",
-    body: `This afternoon session is for students who want a practical picture of internships, NYSC placements and first roles in accounting, finance, administration and related fields.
-
-Speakers are invited as guests of MSA. Their views are their own. The aim is a useful conversation, not a sales pitch.
-
-Registration is not required. Arrive early if you want a seat near the front. A short reading list of public career resources will be shared on the blog afterwards.`,
-    startsAt: "2026-11-05T13:00:00.000Z",
-    endsAt: "2026-11-05T16:00:00.000Z",
-    location: "Jelili Adebisi Lecture Theatre",
-    ...stamp,
-  },
-  {
-    id: "event-2",
-    slug: "sample-past-event",
-    status: "draft",
-    title: "Freshers' orientation",
-    summary: "Welcome for new students of the Faculty of Management Sciences.",
-    body: `Orientation introduced new students to the faculty, departmental associations and MSA. Sessions covered how to read a timetable, where to find past questions, and how the association is organised.
-
-If you missed it, the CGPA calculator, past questions and leadership pages on this site cover the same ground in writing. Your class representative remains the first person to ask about departmental groups.`,
-    startsAt: "2026-09-15T10:00:00.000Z",
-    endsAt: "2026-09-15T14:00:00.000Z",
-    location: "Faculty of Management Sciences Lecture Theatre, Akoka",
-    ...stamp,
-  },
-  {
-    id: "event-5",
-    slug: "inter-departmental-games",
-    status: "draft",
-    title: "Inter-departmental games",
-    summary: "Football, track events and board games across the faculty.",
-    body: `The games day brought departments together for football, track events and indoor games. It sat between lectures and Faculty Week as a lighter faculty gathering.
-
-Results and photographs live in the gallery. Next year's edition will be announced with the rest of the social calendar.`,
-    startsAt: "2026-08-22T08:00:00.000Z",
-    endsAt: "2026-08-22T17:00:00.000Z",
-    location: "UNILAG Sports Centre",
-    ...stamp,
   },
 ];
 
@@ -585,12 +393,6 @@ export const galleryItems: GalleryItem[] = [
     source: { type: "upload", src: "/brand/meet-executives.png" },
     status: "published",
   },
-  { id: "photo-1", title: "Orientation morning, lecture theatre", album: "Orientation", source: null, status: "draft" },
-  { id: "photo-2", title: "New students at registration", album: "Orientation", source: null, status: "draft" },
-  { id: "photo-3", title: "Class representatives briefing", album: "Orientation", source: null, status: "draft" },
-  { id: "photo-4", title: "Opening lecture, Faculty Week", album: "Faculty Week", source: null, status: "draft" },
-  { id: "photo-5", title: "Departmental showcase", album: "Faculty Week", source: null, status: "draft" },
-  { id: "photo-6", title: "Volunteers at the information desk", album: "Faculty Week", source: null, status: "draft" },
   {
     id: "photo-campus-senate",
     title: "Senate House, University of Lagos",
@@ -605,7 +407,6 @@ export const galleryItems: GalleryItem[] = [
     source: { type: "upload", src: "/campus/unilag-gate.jpg" },
     status: "published",
   },
-  { id: "photo-9", title: "Inter-departmental football", album: "Games day", source: null, status: "draft" },
 ];
 
 export const sponsors: Sponsor[] = [
@@ -620,20 +421,7 @@ export const sponsors: Sponsor[] = [
   },
 ];
 
-export const pastQuestions: PastQuestion[] = [
-  { id: "pq-1", courseCode: "ACC 101", courseTitle: "Introduction to Financial Accounting", level: 100, session: "2024/2025", semester: "First", access: "public", status: "published" },
-  { id: "pq-2", courseCode: "BUS 101", courseTitle: "Introduction to Business", level: 100, session: "2024/2025", semester: "First", access: "public", status: "published" },
-  { id: "pq-3", courseCode: "ECO 111", courseTitle: "Principles of Economics I", level: 100, session: "2024/2025", semester: "First", access: "public", status: "published" },
-  { id: "pq-4", courseCode: "ACC 201", courseTitle: "Intermediate Financial Accounting", level: 200, session: "2024/2025", semester: "First", access: "public", status: "published" },
-  { id: "pq-5", courseCode: "BUS 211", courseTitle: "Principles of Management", level: 200, session: "2024/2025", semester: "Second", access: "public", status: "published" },
-  { id: "pq-6", courseCode: "FIN 201", courseTitle: "Principles of Finance", level: 200, session: "2024/2025", semester: "Second", access: "public", status: "published" },
-  { id: "pq-7", courseCode: "ACC 301", courseTitle: "Cost Accounting", level: 300, session: "2023/2024", semester: "First", access: "public", status: "published" },
-  { id: "pq-8", courseCode: "FIN 301", courseTitle: "Corporate Finance", level: 300, session: "2023/2024", semester: "Second", access: "public", status: "published" },
-  { id: "pq-9", courseCode: "BUS 311", courseTitle: "Human Resource Management", level: 300, session: "2023/2024", semester: "First", access: "public", status: "published" },
-  { id: "pq-10", courseCode: "ACC 401", courseTitle: "Advanced Financial Accounting", level: 400, session: "2023/2024", semester: "First", access: "public", status: "published" },
-  { id: "pq-11", courseCode: "INS 101", courseTitle: "Introduction to Insurance", level: 100, session: "2024/2025", semester: "Second", access: "public", status: "published" },
-  { id: "pq-12", courseCode: "ACT 101", courseTitle: "Introduction to Actuarial Science", level: 100, session: "2024/2025", semester: "Second", access: "public", status: "published" },
-];
+export const pastQuestions: PastQuestion[] = [];
 
 export const infoPages: InfoPage[] = [
   {

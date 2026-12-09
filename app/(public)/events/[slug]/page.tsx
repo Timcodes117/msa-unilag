@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { staticSlugParams } from "@/lib/slug";
 import { Article } from "@/components/layout/article";
 import { getEvent, getEvents } from "@/lib/data/public";
 import { photos } from "@/lib/media";
@@ -7,7 +8,7 @@ import { formatEventDate } from "@/lib/utils";
 
 export async function generateStaticParams() {
   const { upcoming, past } = await getEvents();
-  return [...upcoming, ...past].map((event) => ({ slug: event.slug }));
+  return staticSlugParams([...upcoming, ...past].map((event) => event.slug));
 }
 
 export async function generateMetadata({ params }: PageProps<"/events/[slug]">): Promise<Metadata> {

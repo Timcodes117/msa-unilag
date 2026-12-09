@@ -9,3 +9,12 @@ export function slugify(value: string) {
     .slice(0, 80);
   return slug || "item";
 }
+
+/**
+ * With Cache Components, generateStaticParams must return at least one param or the build
+ * fails. When a collection is empty, prerender one slug that resolves to notFound();
+ * real slugs added later in the admin are still rendered on request.
+ */
+export function staticSlugParams(slugs: string[]) {
+  return (slugs.length ? slugs : ["_"]).map((slug) => ({ slug }));
+}

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Hero } from "@/components/home/hero";
-import { OverlapStack } from "@/components/home/overlap-stack";
+import { OverlapStack, type HomeProgramme } from "@/components/home/overlap-stack";
 import { WhoWeAre, type HomeChapter } from "@/components/home/who-we-are";
 import { Container } from "@/components/layout/container";
 import { ButtonLink } from "@/components/ui/button";
@@ -56,7 +56,7 @@ const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 const facultyNotes = [
   {
     title: "Shared calendar",
-    body: "Town hall, Faculty Week, and the games that are open to every department.",
+    body: "Programmes, weeks, and games that are open to every department.",
     links: [{ href: "/events", action: "See the calendar" }],
   },
   {
@@ -156,13 +156,19 @@ export default async function HomePage() {
   const listed = upcoming.slice(0, 3);
   const poster = listed.find((event) => event.image) ?? listed[0];
   const rows = poster ? [poster, ...listed.filter((event) => event.id !== poster.id)] : [];
+  const programmes: HomeProgramme[] = upcoming.map((event) => ({
+    href: `/events/${event.slug}`,
+    kicker: shortDate(event.startsAt),
+    title: event.title,
+    text: event.summary,
+  }));
   const news = announcements.slice(0, 3);
   const blog = posts.slice(0, 3);
 
   return (
     <>
       <Hero />
-      <OverlapStack />
+      <OverlapStack upcoming={programmes} />
 
       <div className="relative z-20 bg-white">
       {intro || chapters.length ? (

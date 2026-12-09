@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { staticSlugParams } from "@/lib/slug";
 import { NewsThread, type FeedPost } from "@/components/news/social-feed";
 import { getAnnouncement, getAnnouncements, getNewsComments } from "@/lib/data/public";
 
 export async function generateStaticParams() {
-  return (await getAnnouncements()).map((item) => ({ slug: item.slug }));
+  return staticSlugParams((await getAnnouncements()).map((item) => item.slug));
 }
 
 export async function generateMetadata({ params }: PageProps<"/news/[slug]">): Promise<Metadata> {
