@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 
-export function DeleteCommentButton({ action }: { action: () => Promise<void> }) {
+export function DeleteCommentButton({ action, note }: { action: () => Promise<void>; note?: string }) {
   const [confirming, setConfirming] = useState(false);
   const [pending, startTransition] = useTransition();
 
@@ -19,7 +19,8 @@ export function DeleteCommentButton({ action }: { action: () => Promise<void> })
   }
 
   return (
-    <span className="inline-flex items-center gap-3 text-sm">
+    <span className="inline-flex flex-wrap items-center gap-3 text-sm">
+      {note ? <span className="w-full text-xs text-red-800">{note}</span> : null}
       <button
         type="button"
         disabled={pending}

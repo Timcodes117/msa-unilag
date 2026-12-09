@@ -23,6 +23,10 @@ export type Announcement = Publishable & {
 export type NewsComment = {
   id: string;
   slug: string;
+  /** Set on a reply: the top-level comment it belongs under. Replies are one level deep. */
+  parentId?: string;
+  /** On a reply: the name of the person it answers, which may be another reply in the thread. */
+  replyToName?: string;
   name: string;
   message: string;
   createdAt: string;

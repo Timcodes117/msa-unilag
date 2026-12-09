@@ -152,5 +152,15 @@ export async function getAdminComments() {
   await requireAdmin();
   const [comments, announcements] = await Promise.all([listRecentNewsComments(), listAnnouncements()]);
   const titles = new Map(announcements.map((item) => [item.slug, item.title]));
-  return comments.map((comment) => ({ ...comment, noticeTitle: titles.get(comment.slug) ?? null }));
+  const names = new Map(comments.map((comment) => [comment.id, comment.name]));
+  const replyCounts = new Map<string, number>();
+  for (const comment of comments) {
+    if (comment.parentId) replyCounts.set(comment.parentId, (replyCounts.get(comment.parentId) ?? 0) + 1);
+  }
+  return comments.map((comment) => ({
+    ...comment,
+    noticeTitle: titles.get(comment.slug) ?? null,
+    replyingTo: comment.parentId ? (comment.replyToName ?? names.get(comment.parentId) ?? "a removed comment") : null,
+    replyCount: replyCounts.get(comment.id) ?? 0,
+  }));
 }

@@ -28,6 +28,7 @@ export default async function AdminCommentsPage({ searchParams }: { searchParams
             header: "Comment",
             cell: (row) => (
               <div className="max-w-xl">
+                {row.replyingTo ? <p className="mb-0.5 text-xs text-slate-500">↳ Reply to {row.replyingTo}</p> : null}
                 <p className="font-medium text-slate-900">{row.name}</p>
                 <p className="mt-1 whitespace-pre-line break-words text-slate-600">{row.message}</p>
               </div>
@@ -47,7 +48,15 @@ export default async function AdminCommentsPage({ searchParams }: { searchParams
             ),
           },
           { header: "Posted", cell: (row) => formatDate(row.createdAt) },
-          { header: "", cell: (row) => <DeleteCommentButton action={deleteNewsComment.bind(null, row.id)} /> },
+          {
+            header: "",
+            cell: (row) => (
+              <DeleteCommentButton
+                action={deleteNewsComment.bind(null, row.id)}
+                note={row.replyCount ? `Also removes ${row.replyCount} ${row.replyCount === 1 ? "reply" : "replies"}.` : undefined}
+              />
+            ),
+          },
         ]}
       />
     </>

@@ -195,6 +195,7 @@ async function prepareStore() {
   await db.collection(COMMENTS).createIndexes([
     { key: { id: 1 }, unique: true },
     { key: { slug: 1, createdAt: 1 } },
+    { key: { parentId: 1 } },
   ]);
   await db.collection(ACTIVITY).createIndexes([{ key: { at: -1 } }, { key: { id: 1 }, unique: true }]);
 
@@ -556,12 +557,25 @@ export async function listRecentNewsComments(limit = 500) {
   return docs.map((doc) => asItem<NewsComment>(doc));
 }
 
-/** Deletes one comment and returns the notice slug it was on, so the caller can refresh that thread. */
+export async function getNewsCommentById(id: string) {
+  if (!isMongoConfigured()) return null;
+  await ensureReady();
+  const doc = await (await getDb()).collection(COMMENTS).findOne({ id });
+  return doc ? asItem<NewsComment>(doc) : null;
+}
+
+/**
+ * Deletes one comment, and its replies when it is a top-level comment.
+ * Returns the notice slug it was on, so the caller can refresh that thread.
+ */
 export async function deleteNewsCommentById(id: string) {
   if (!isMongoConfigured()) {
     throw new Error("Database is not connected. Set MONGODB_URI to save changes.");
   }
   await ensureReady();
-  const doc = await (await getDb()).collection(COMMENTS).findOneAndDelete({ id });
-  return doc ? asItem<NewsComment>(doc).slug : null;
+  const col = (await getDb()).collection(COMMENTS);
+  const doc = await col.findOneAndDelete({ id });
+  if (!doc) return null;
+  await col.deleteMany({ parentId: id });
+  return asItem<NewsComment>(doc).slug;
 }
