@@ -1,7 +1,7 @@
 import "server-only";
 import type { Document } from "mongodb";
 import { getDb, isMongoConfigured } from "@/integrations/mongodb/client";
-import * as source from "@/lib/placeholders";
+import * as source from "@/lib/data/seed";
 import type {
   ActivityEntry,
   AdminAccount,
@@ -73,6 +73,43 @@ async function seedIfEmpty(name: string, items: object[]) {
   }
 }
 
+/*
+ * Demo rows that earlier builds seeded into Atlas. They are removed only while they are
+ * still exactly as seeded: an id an administrator has since edited (new updatedAt, an
+ * attached file, a real photo) is left alone.
+ */
+const SEEDED_AT = "2026-10-01T09:00:00.000Z";
+const RETIRED_DEMO_ROWS: { collection: string; filter: Document }[] = [
+  {
+    collection: SLUG_COLLECTIONS.announcements,
+    filter: { id: { $in: ["ann-1", "ann-2", "ann-3", "ann-4", "ann-5"] }, updatedAt: SEEDED_AT },
+  },
+  {
+    collection: SLUG_COLLECTIONS.blogPosts,
+    filter: { id: { $in: ["post-1", "post-2", "post-3"] }, updatedAt: SEEDED_AT },
+  },
+  {
+    collection: SLUG_COLLECTIONS.events,
+    filter: { id: { $in: ["event-1", "event-2", "event-3", "event-4", "event-5"] }, updatedAt: SEEDED_AT },
+  },
+  {
+    collection: ID_COLLECTIONS.galleryItems,
+    filter: { id: { $in: ["photo-1", "photo-2", "photo-3", "photo-4", "photo-5", "photo-6", "photo-9"] }, source: null },
+  },
+  {
+    collection: ID_COLLECTIONS.pastQuestions,
+    filter: {
+      id: { $in: Array.from({ length: 12 }, (_, index) => `pq-${index + 1}`) },
+      fileUrl: { $in: [null, ""] },
+    },
+  },
+];
+
+async function removeRetiredDemoRows() {
+  const db = await getDb();
+  await Promise.all(RETIRED_DEMO_ROWS.map(({ collection, filter }) => db.collection(collection).deleteMany(filter)));
+}
+
 async function prepareStore() {
   const db = await getDb();
 
@@ -103,6 +140,8 @@ async function prepareStore() {
     { key: { slug: 1, createdAt: 1 } },
   ]);
   await db.collection(ACTIVITY).createIndexes([{ key: { at: -1 } }, { key: { id: 1 }, unique: true }]);
+
+  await removeRetiredDemoRows();
 
   await seedIfEmpty(SLUG_COLLECTIONS.announcements, source.announcements);
   await seedIfEmpty(SLUG_COLLECTIONS.blogPosts, source.blogPosts);

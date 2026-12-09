@@ -95,7 +95,7 @@ export function NotConnectedNotice() {
         ? process.env.R2_PUBLIC_BASE_URL?.trim()
           ? "Database and file storage are connected. Uploads go to Cloudflare R2."
           : "Database is connected. Set R2_PUBLIC_BASE_URL so uploads go to the faculty R2 bucket."
-        : "Screens are ready. Saving needs MONGODB_URI. Until then the public site still uses placeholder content."}
+        : "Database is not connected. Set MONGODB_URI to save changes. Until then the site shows the built-in launch content."}
     </p>
   );
 }
