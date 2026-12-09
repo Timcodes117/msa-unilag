@@ -364,8 +364,29 @@ function rememberName(value: string) {
   if (name) window.localStorage.setItem(NAME_KEY, name);
 }
 
-function CommentForm({ slug }: { slug: string }) {
+function CommentForm({
+  slug,
+  parentId,
+  replyingTo,
+  onCancel,
+}: {
+  slug: string;
+  /** Set when this form posts a reply. */
+  parentId?: string;
+  replyingTo?: string;
+  onCancel?: () => void;
+}) {
   const [state, action, pending] = useActionState(postNewsComment.bind(null, slug), commentInitial);
+  const reply = Boolean(parentId);
+  const postedId = state.comment?.id;
+
+  useEffect(() => {
+    if (!postedId) return;
+    const frame = window.requestAnimationFrame(() =>
+      document.getElementById(`comment-${postedId}`)?.scrollIntoView({ behavior: "smooth", block: "center" }),
+    );
+    return () => window.cancelAnimationFrame(frame);
+  }, [postedId]);
   const [name, setName] = useState("");
 
   useEffect(() => {
@@ -379,9 +400,18 @@ function CommentForm({ slug }: { slug: string }) {
         rememberName(String(formData.get("name") ?? ""));
         action(formData);
       }}
-      className="mt-5 flex flex-col gap-4 border-t border-slate-100 pt-4"
+      className={reply ? "mt-3 flex flex-col gap-3 rounded-2xl bg-slate-50 p-4" : "mt-5 flex flex-col gap-4 border-t border-slate-100 pt-4"}
     >
-      <p className="text-sm text-slate-500">No account needed. Leave your name and a message.</p>
+      {parentId ? <input type="hidden" name="parentId" value={parentId} /> : null}
+      <p className="text-sm text-slate-500">
+        {reply ? (
+          <>
+            Replying to <span className="font-medium text-ink">{replyingTo}</span>
+          </>
+        ) : (
+          "No account needed. Leave your name and a message."
+        )}
+      </p>
       <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
         <label>
           Leave this empty
@@ -410,9 +440,10 @@ function CommentForm({ slug }: { slug: string }) {
           required
           minLength={2}
           maxLength={1000}
-          rows={4}
-          placeholder="Write a comment on this notice"
-          className={`${textareaClass} min-h-[7rem]`}
+          rows={reply ? 3 : 4}
+          placeholder={reply ? `Write a reply to ${replyingTo}` : "Write a comment on this notice"}
+          className={`${textareaClass} ${reply ? "min-h-[5rem]" : "min-h-[7rem]"}`}
+          autoFocus={reply}
         />
       </label>
       {state.error ? (
@@ -420,14 +451,94 @@ function CommentForm({ slug }: { slug: string }) {
           {state.error}
         </p>
       ) : null}
-      <button
-        type="submit"
-        disabled={pending}
-        className="self-end rounded-full bg-ink px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
-      >
-        {pending ? "Posting…" : "Post comment"}
-      </button>
+      <div className="flex items-center justify-end gap-2">
+        {onCancel ? (
+          <button type="button" onClick={onCancel} className="rounded-full px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100">
+            Cancel
+          </button>
+        ) : null}
+        <button
+          type="submit"
+          disabled={pending}
+          className="rounded-full bg-ink px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+        >
+          {pending ? "Posting…" : reply ? "Post reply" : "Post comment"}
+        </button>
+      </div>
     </form>
+  );
+}
+
+function CommentBody({ comment, onReply }: { comment: NewsComment; onReply: () => void }) {
+  return (
+    <div id={`comment-${comment.id}`} className="flex scroll-mt-32 gap-3">
+      <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-ink text-[11px] font-semibold text-white">
+        {initials(comment.name)}
+      </span>
+      <div className="min-w-0">
+        <p className="text-sm font-semibold text-ink">
+          {comment.name} <span className="font-normal text-slate-400">{formatDate(comment.createdAt)}</span>
+        </p>
+        <p className="mt-0.5 whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-600">
+          {comment.replyToName ? <span className="font-medium text-[#1B4FBF]">@{comment.replyToName} </span> : null}
+          {comment.message}
+        </p>
+        <button type="button" onClick={onReply} className="mt-1 text-xs font-semibold text-slate-500 hover:text-ink">
+          Reply
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** Top-level comments, each with its replies indented underneath. */
+function CommentList({ slug, comments }: { slug: string; comments: NewsComment[] }) {
+  // The open reply box remembers how many comments there were, so it closes once a new one arrives.
+  const [open, setOpen] = useState<{ threadId: string; targetId: string; name: string; count: number } | null>(null);
+  const ids = new Set(comments.map((comment) => comment.id));
+  const top = comments.filter((comment) => !comment.parentId || !ids.has(comment.parentId));
+  const replies = Map.groupBy(
+    comments.filter((comment) => comment.parentId && ids.has(comment.parentId)),
+    (comment) => comment.parentId!,
+  );
+  // The reply joins the thread of the top-level comment, but names the person it answers.
+  const replyTo = (threadId: string, target: NewsComment) =>
+    setOpen({ threadId, targetId: target.id, name: target.name, count: comments.length });
+  const active = open && open.count === comments.length ? open : null;
+
+  return (
+    <ol className="mt-4 space-y-5">
+      {top.map((comment) => {
+        const thread = replies.get(comment.id) ?? [];
+        return (
+          <li key={comment.id}>
+            <CommentBody comment={comment} onReply={() => replyTo(comment.id, comment)} />
+            {thread.length || active?.threadId === comment.id ? (
+              <div className="ml-4 mt-3 space-y-3 border-l-2 border-slate-100 pl-4 sm:ml-11">
+                {thread.length ? (
+                  <ol className="space-y-3">
+                    {thread.map((reply) => (
+                      <li key={reply.id}>
+                        <CommentBody comment={reply} onReply={() => replyTo(comment.id, reply)} />
+                      </li>
+                    ))}
+                  </ol>
+                ) : null}
+                {active?.threadId === comment.id ? (
+                  <CommentForm
+                    key={active.targetId}
+                    slug={slug}
+                    parentId={active.targetId}
+                    replyingTo={active.name}
+                    onCancel={() => setOpen(null)}
+                  />
+                ) : null}
+              </div>
+            ) : null}
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 
@@ -480,22 +591,7 @@ export function NewsThread({ post, comments }: { post: FeedPost; comments: NewsC
           {comments.length === 1 ? "1 comment" : `${comments.length} comments`}
         </h2>
         {comments.length ? (
-          <ol className="mt-4 space-y-4">
-            {comments.map((comment) => (
-              <li key={comment.id} className="flex gap-3">
-                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-ink text-[11px] font-semibold text-white">
-                  {initials(comment.name)}
-                </span>
-                <div>
-                  <p className="text-sm font-semibold text-ink">
-                    {comment.name}{" "}
-                    <span className="font-normal text-slate-400">{formatDate(comment.createdAt)}</span>
-                  </p>
-                  <p className="mt-0.5 whitespace-pre-wrap text-sm leading-relaxed text-slate-600">{comment.message}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <CommentList slug={post.slug} comments={comments} />
         ) : (
           <p className="mt-3 text-sm text-slate-500">Be the first to comment. No sign-in required.</p>
         )}
