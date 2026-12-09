@@ -112,6 +112,7 @@ export const adminNavGroups: AdminNavGroup[] = [
       { label: "Settings", href: "/admin/settings" },
       { label: "Users", href: "/admin/users" },
       { label: "Activity", href: "/admin/activity" },
+      { label: "Setup status", href: "/admin/setup" },
     ],
   },
 ];

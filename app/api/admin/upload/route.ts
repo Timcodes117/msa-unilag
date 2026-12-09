@@ -1,5 +1,6 @@
 import { isR2Configured, uploadR2Object } from "@/integrations/r2/upload";
 import { getAdminSession } from "@/lib/auth";
+import { getSetupStatus, missingSettings } from "@/lib/setup-status";
 
 /** Hosting platforms cap request bodies near 4.5 MB; refuse clearly before that. */
 const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
@@ -21,11 +22,12 @@ export async function POST(request: Request) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  if (!isR2Configured()) {
+  const uploadsMissing = missingSettings(getSetupStatus().filter((area) => area.id === "uploads"));
+  if (!isR2Configured() || uploadsMissing.length) {
     return Response.json(
       {
         error:
-          "R2_PUBLIC_BASE_URL is not set. In the faculty Cloudflare account, open the msa-unilag bucket, enable public access, and paste that URL.",
+          `Uploads are not set up yet. Missing in the hosting settings: ${uploadsMissing.join(", ")}. See Admin → Setup status. Pasting a link still works.`,
       },
       { status: 503 },
     );

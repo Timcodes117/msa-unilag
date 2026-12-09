@@ -1,6 +1,8 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
+import { getSetupStatus, missingSettings, type SetupArea } from "@/lib/setup-status";
 import type { Status } from "@/lib/types";
 import { toAdminHref } from "@/lib/urls";
 
@@ -88,29 +90,36 @@ export function AdminTable<T extends { id: string }>({
   );
 }
 
-/** What the site needs from its environment, for the setup panel and the warning banner. */
+/** Whether each part of the site is ready, for the overview panel and the warning banner. */
 export function siteSetup() {
-  const database = Boolean(process.env.MONGODB_URI?.trim());
-  const uploads = Boolean(
-    process.env.R2_ACCOUNT_ID?.trim() &&
-      process.env.R2_ACCESS_KEY_ID?.trim() &&
-      process.env.R2_SECRET_ACCESS_KEY?.trim() &&
-      process.env.R2_BUCKET_NAME?.trim() &&
-      process.env.R2_PUBLIC_BASE_URL?.trim(),
-  );
-  return { database, uploads };
+  const areas = getSetupStatus();
+  const ready = (id: SetupArea["id"]) => areas.find((item) => item.id === id)?.ready ?? false;
+  return { database: ready("database"), signIn: ready("sign-in"), uploads: ready("uploads"), missing: missingSettings(areas) };
 }
 
-/** Shown only when something is missing, so a working site carries no banner. */
+/** Shown only when something is missing, so a working site carries no banner. Names what is missing. */
 export function NotConnectedNotice() {
-  const { database, uploads } = siteSetup();
-  if (database && uploads) return null;
+  const { database, missing } = siteSetup();
+  if (!missing.length) return null;
+  const summary = database
+    ? "Photo and file uploads are not set up yet; pasting a link still works."
+    : "The database is not connected, so changes can’t be saved yet.";
   return (
-    <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-5 py-3 text-sm text-amber-900">
-      {!database
-        ? "The database is not connected, so changes can’t be saved yet. Set MONGODB_URI in the hosting settings."
-        : "Photo and file uploads are not set up yet. Add the R2 settings in the hosting settings; pasting a link still works."}
-    </p>
+    <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-5 py-3 text-sm text-amber-900">
+      <p>
+        {summary} Missing in the hosting settings:{" "}
+        {missing.map((name, index) => (
+          <span key={name}>
+            {index ? ", " : null}
+            <code className="rounded bg-amber-100 px-1 py-0.5 font-mono text-[12px]">{name}</code>
+          </span>
+        ))}
+        .{" "}
+        <Link href={toAdminHref("/admin/setup")} className="font-medium underline underline-offset-2">
+          See what each one is and where to get it →
+        </Link>
+      </p>
+    </div>
   );
 }
 
