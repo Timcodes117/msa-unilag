@@ -1,3 +1,5 @@
+import { lagosDate } from "@/lib/datetime";
+
 export function cn(...classes: (string | false | null | undefined)[]) {
   return classes.filter(Boolean).join(" ");
 }
@@ -45,7 +47,7 @@ export function formatPhone(phone: string) {
 }
 
 export function formatDate(iso: string) {
-  const date = new Date(iso);
+  const date = lagosDate(iso);
   return `${date.getUTCDate()} ${months[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
 }
 

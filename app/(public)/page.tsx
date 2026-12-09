@@ -18,6 +18,7 @@ import {
   getSettings,
 } from "@/lib/data/public";
 import { photos } from "@/lib/media";
+import { lagosDate } from "@/lib/datetime";
 
 /*
 const quickLinks = [
@@ -85,7 +86,7 @@ function siteHost(url: string) {
 
 function shortDate(iso?: string) {
   if (!iso) return "Date to be announced";
-  const date = new Date(iso);
+  const date = lagosDate(iso);
   return `${months[date.getUTCMonth()]} ${date.getUTCDate()}, ${date.getUTCFullYear()}`;
 }
 
@@ -528,7 +529,7 @@ function EventMark({ iso }: { iso?: string }) {
       </span>
     );
   }
-  const date = new Date(iso);
+  const date = lagosDate(iso);
   return (
     <span className="flex size-14 shrink-0 flex-col items-center justify-center rounded-full bg-[#F3F4F6] text-ink">
       <span className="text-[10px] font-bold uppercase tracking-wide">{months[date.getUTCMonth()]}</span>

@@ -4,9 +4,10 @@ import { PageHeader, Section } from "@/components/layout/container";
 import { Chip } from "@/components/ui/chip";
 import { LinkCard } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/placeholder";
+import { AddToCalendar, SubscribeToEvents } from "@/components/events/add-to-calendar";
+import { eventWhen } from "@/lib/calendar";
 import { getEvents } from "@/lib/data/public";
 import type { MsaEvent } from "@/lib/types";
-import { formatEventDate } from "@/lib/utils";
 
 export const metadata: Metadata = previewMetadata({
   title: "Events",
@@ -15,19 +16,29 @@ export const metadata: Metadata = previewMetadata({
   image: "/ChromeEventsCalendarTicket.png",
 });
 
-function EventGrid({ events }: { events: MsaEvent[] }) {
+function EventGrid({ events, upcoming = false }: { events: MsaEvent[]; upcoming?: boolean }) {
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-      {events.map((event) => (
-        <LinkCard
-          key={event.id}
-          href={`/events/${event.slug}`}
-          title={event.title}
-          description={event.summary}
-          meta={event.location ? `${formatEventDate(event.startsAt)} · ${event.location}` : formatEventDate(event.startsAt)}
-          image={event.image}
-        />
-      ))}
+      {events.map((event) => {
+        const when = upcoming ? eventWhen(event) : eventWhen(event).split(" · ")[0];
+        const card = (
+          <LinkCard
+            key={event.id}
+            href={`/events/${event.slug}`}
+            title={event.title}
+            description={event.summary}
+            meta={event.location ? `${when} · ${event.location}` : when}
+            image={event.image}
+          />
+        );
+        if (!upcoming || !event.startsAt) return card;
+        return (
+          <div key={event.id} className="flex flex-col gap-3">
+            <div className="flex-1">{card}</div>
+            <AddToCalendar event={event} />
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -56,10 +67,13 @@ export default async function EventsPage() {
         <div id="upcoming">
           <h2 className="mb-6 font-display text-2xl font-medium tracking-tight">Upcoming</h2>
           {upcoming.length ? (
-            <EventGrid events={upcoming} />
+            <EventGrid events={upcoming} upcoming />
           ) : (
             <EmptyState title="No upcoming events" description="Check back soon." />
           )}
+        </div>
+        <div className="mt-10">
+          <SubscribeToEvents />
         </div>
       </Section>
       {past.length > 0 && (

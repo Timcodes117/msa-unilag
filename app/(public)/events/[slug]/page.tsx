@@ -6,7 +6,8 @@ import { staticSlugParams } from "@/lib/slug";
 import { Article } from "@/components/layout/article";
 import { getEvent, getEvents } from "@/lib/data/public";
 import { photos } from "@/lib/media";
-import { formatEventDate } from "@/lib/utils";
+import { AddToCalendar } from "@/components/events/add-to-calendar";
+import { eventWhen } from "@/lib/calendar";
 
 export async function generateStaticParams() {
   const { upcoming, past } = await getEvents();
@@ -44,13 +45,21 @@ function ArticleSkeleton() {
 async function EventDetail({ params }: { params: PageProps<"/events/[slug]">["params"] }) {
   const event = await getEvent((await params).slug);
   if (!event) notFound();
+  const { upcoming } = await getEvents();
+  const isUpcoming = upcoming.some((item) => item.id === event.id);
+  const when = eventWhen(event);
 
   return (
     <Article
       backHref="/events"
       backLabel="All events"
       title={event.title}
-      meta={event.location ? `${formatEventDate(event.startsAt)} · ${event.location}` : formatEventDate(event.startsAt)}
+      meta={
+        <div className="flex flex-col gap-4">
+          <span>{event.location ? `${when} · ${event.location}` : when}</span>
+          {isUpcoming ? <AddToCalendar event={event} /> : null}
+        </div>
+      }
       image={event.image ?? photos.gate}
       imageClassName={event.image?.className}
       body={event.body}
