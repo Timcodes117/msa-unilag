@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { lagosDate } from "@/lib/datetime";
 
 export function ListRow({
   href,
@@ -52,7 +53,7 @@ export function DateMark({ iso }: { iso?: string }) {
   if (!iso) {
     return <span className="text-sm font-bold uppercase tracking-wide">TBA</span>;
   }
-  const date = new Date(iso);
+  const date = lagosDate(iso);
   const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   return (
     <>
