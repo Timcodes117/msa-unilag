@@ -60,7 +60,9 @@ export function AcademicResources({
   const departmentOf = (item: AcademicResource) => order.find((d) => d.slug === (item.association ?? "")) ?? faculty;
   const rank = (item: AcademicResource) => order.indexOf(departmentOf(item));
 
-  const folders = resources.filter((item) => item.level === 0).sort((a, b) => rank(a) - rank(b) || a.order - b.order);
+  const allFolders = resources.filter((item) => item.level === 0).sort((a, b) => rank(a) - rank(b) || a.order - b.order);
+  const general = allFolders.filter((item) => !item.association);
+  const folders = allFolders.filter((item) => item.association);
   const byDepartment = Map.groupBy(
     resources.filter((item) => item.level > 0).sort((a, b) => rank(a) - rank(b)),
     departmentOf,
@@ -77,7 +79,39 @@ export function AcademicResources({
 
   return (
     <div className="space-y-10">
+      {general.length ? (
+        <div className="space-y-4">
+          {general.map((item) => (
+            <div
+              key={item.id}
+              id={anchorFor(faculty)}
+              className="flex scroll-mt-28 flex-wrap items-center gap-x-6 gap-y-4 rounded-[1.5rem] bg-ink p-6 text-white sm:p-7"
+            >
+              <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white/10">
+                <FolderIcon />
+              </div>
+              <div className="min-w-0 flex-1 basis-64">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/60">Whole faculty</p>
+                <p className="mt-1 font-display text-xl font-medium tracking-tight">{item.title}</p>
+                {item.description ? <p className="mt-1 text-sm leading-relaxed text-white/70">{item.description}</p> : null}
+              </div>
+              {item.url ? (
+                <a
+                  href={item.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-white/90"
+                >
+                  Open the Drive <ExternalIcon />
+                </a>
+              ) : null}
+            </div>
+          ))}
+        </div>
+      ) : null}
       {folders.length ? (
+        <div>
+          <h3 className="mb-4 font-display text-xl font-medium tracking-tight">By department</h3>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {folders.map((item) => {
             const department = departmentOf(item);
@@ -114,6 +148,7 @@ export function AcademicResources({
               </div>
             );
           })}
+        </div>
         </div>
       ) : null}
 
