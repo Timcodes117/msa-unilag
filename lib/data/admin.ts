@@ -1,5 +1,5 @@
 import "server-only";
-import { requireAdmin } from "@/lib/auth";
+import { requireAdmin, requireSuperAdmin } from "@/lib/auth";
 import {
   getAdminAccountById,
   getAnnouncementById,
@@ -158,7 +158,7 @@ export async function getAdminInfoPage(slug: string) {
 }
 
 export async function getAdminAccount(id: string) {
-  await requireAdmin();
+  await requireSuperAdmin();
   return getAdminAccountById(id);
 }
 

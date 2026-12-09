@@ -45,6 +45,8 @@ const PAGES = "infoPages";
 const COMMENTS = "newsComments";
 const ACTIVITY = "activity";
 const MIGRATIONS = "migrations";
+const SIGN_IN_CODES = "adminSignInCodes";
+const SIGN_IN_LOG = "adminSignInLog";
 const SETTINGS_ID = "site";
 
 type SlugCollection = (typeof SLUG_COLLECTIONS)[keyof typeof SLUG_COLLECTIONS];
@@ -196,38 +198,53 @@ async function moveGalleryIntoAlbums() {
   if (albums.size) await albumsCol.insertMany([...albums.values()].map((album) => ({ ...album })));
 }
 
+type IndexSpec = { key: Record<string, 1 | -1>; unique?: boolean };
+
+/** One index per call: some MongoDB-compatible databases fail when several existing indexes are re-requested together. */
+async function ensureIndexes(name: string, specs: IndexSpec[]) {
+  const col = (await getDb()).collection(name);
+  for (const { key, ...options } of specs) await col.createIndex(key, options);
+}
+
 async function prepareStore() {
   const db = await getDb();
 
-  await Promise.all(
-    Object.values(SLUG_COLLECTIONS).map(async (name) => {
-      await db.collection(name).createIndexes([
-        { key: { id: 1 }, unique: true },
-        { key: { slug: 1 }, unique: true },
-      ]);
-    }),
-  );
-  await Promise.all(
-    Object.values(ID_COLLECTIONS).map(async (name) => {
-      await db.collection(name).createIndexes(
-        name === ID_COLLECTIONS.adminAccounts
-          ? [
-              { key: { id: 1 }, unique: true },
-              { key: { email: 1 }, unique: true },
-            ]
-          : [{ key: { id: 1 }, unique: true }],
-      );
-    }),
-  );
-  await db.collection(ID_COLLECTIONS.galleryItems).createIndexes([{ key: { albumId: 1, order: 1 } }]);
-  await db.collection(PAGES).createIndexes([{ key: { slug: 1 }, unique: true }]);
-  await db.collection(SETTINGS).createIndexes([{ key: { id: 1 }, unique: true }]);
-  await db.collection(COMMENTS).createIndexes([
+  // One at a time: runs once per server start, and some MongoDB-compatible databases fail on parallel index builds.
+  for (const name of Object.values(SLUG_COLLECTIONS)) {
+    await ensureIndexes(name, [
+      { key: { id: 1 }, unique: true },
+      { key: { slug: 1 }, unique: true },
+    ]);
+  }
+  for (const name of Object.values(ID_COLLECTIONS)) {
+    await ensureIndexes(
+      name,
+      name === ID_COLLECTIONS.adminAccounts
+        ? [
+            { key: { id: 1 }, unique: true },
+            { key: { email: 1 }, unique: true },
+          ]
+        : [{ key: { id: 1 }, unique: true }],
+    );
+  }
+  await ensureIndexes(ID_COLLECTIONS.galleryItems, [{ key: { albumId: 1, order: 1 } }]);
+  await ensureIndexes(PAGES, [{ key: { slug: 1 }, unique: true }]);
+  await ensureIndexes(SETTINGS, [{ key: { id: 1 }, unique: true }]);
+  await ensureIndexes(COMMENTS, [
     { key: { id: 1 }, unique: true },
     { key: { slug: 1, createdAt: 1 } },
     { key: { parentId: 1 } },
   ]);
-  await db.collection(ACTIVITY).createIndexes([{ key: { at: -1 } }, { key: { id: 1 }, unique: true }]);
+  await ensureIndexes(ACTIVITY, [{ key: { at: -1 } }, { key: { id: 1 }, unique: true }]);
+  await ensureIndexes(SIGN_IN_CODES, [{ key: { email: 1, createdAt: -1 } }]);
+  await ensureIndexes(SIGN_IN_LOG, [{ key: { email: 1, at: -1 } }, { key: { at: -1 } }]);
+  // Old codes and log entries are also cleared on each request; these let Atlas tidy up on its own.
+  try {
+    await db.collection(SIGN_IN_CODES).createIndex({ expiresAt: 1 }, { expireAfterSeconds: 60 * 60 });
+    await db.collection(SIGN_IN_LOG).createIndex({ at: 1 }, { expireAfterSeconds: 60 * 60 * 24 });
+  } catch {
+    /* not every MongoDB-compatible database supports expiring indexes */
+  }
 
   await removeRetiredDemoRows();
   await moveGalleryIntoAlbums();
@@ -292,15 +309,18 @@ async function removeById(name: string, id: string) {
   await (await getDb()).collection(name).deleteOne({ id });
 }
 
-export async function recordActivity(summary: string, entity: string) {
+export async function recordActivity(summary: string, entity: string, by?: string) {
   if (!isMongoConfigured()) return;
   try {
     await ensureReady();
+    // Imported here because lib/auth reads accounts from this module.
+    const { currentAdminLabel } = await import("@/lib/auth");
     await (await getDb()).collection(ACTIVITY).insertOne({
       id: crypto.randomUUID(),
       at: new Date().toISOString(),
       summary,
       entity,
+      by: by ?? (await currentAdminLabel()),
     });
   } catch {
     /* activity must not block a save */
@@ -465,6 +485,69 @@ export async function getSponsorById(id: string) {
 
 export async function getPastQuestionById(id: string) {
   return findById<PastQuestion>(ID_COLLECTIONS.pastQuestions, id, source.pastQuestions);
+}
+
+/** An account by email, or null; reads the database directly so a deactivation applies at once. */
+export async function findAdminAccountByEmail(email: string) {
+  const wanted = email.trim().toLowerCase();
+  if (!isMongoConfigured()) return source.adminAccounts.find((item) => item.email.toLowerCase() === wanted) ?? null;
+  await ensureReady();
+  const doc = await (await getDb()).collection(ID_COLLECTIONS.adminAccounts).findOne({ email: wanted });
+  return doc ? asItem<AdminAccount>(doc) : null;
+}
+
+export type SignInCode = {
+  id: string;
+  email: string;
+  accountId: string;
+  codeHash: string;
+  createdAt: Date;
+  expiresAt: Date;
+  attempts: number;
+};
+
+async function signInCodes() {
+  if (!isMongoConfigured()) throw new Error("Database is not connected. Set MONGODB_URI to use email sign-in.");
+  await ensureReady();
+  return (await getDb()).collection(SIGN_IN_CODES);
+}
+
+/** Saves a new code for an email and drops any earlier unused ones. */
+export async function saveSignInCode(code: SignInCode) {
+  const col = await signInCodes();
+  await col.deleteMany({ email: code.email, id: { $ne: code.id } });
+  await col.insertOne({ ...code });
+}
+
+/** Sign-in requests for an email (or "*" for all) since a time, kept a day for rate limits. */
+export async function countSignInRequestsSince(email: string, since: Date) {
+  await signInCodes();
+  const filter = email === "*" ? { at: { $gte: since } } : { email, at: { $gte: since } };
+  return (await getDb()).collection(SIGN_IN_LOG).countDocuments(filter);
+}
+
+export async function logSignInRequest(email: string) {
+  const codes = await signInCodes();
+  const log = (await getDb()).collection(SIGN_IN_LOG);
+  const now = Date.now();
+  await Promise.all([
+    log.deleteMany({ at: { $lt: new Date(now - 24 * 60 * 60 * 1000) } }),
+    codes.deleteMany({ expiresAt: { $lt: new Date(now - 60 * 60 * 1000) } }),
+  ]);
+  await log.insertOne({ email, at: new Date(now) });
+}
+
+export async function latestSignInCode(email: string) {
+  const doc = await (await signInCodes()).findOne({ email }, { sort: { createdAt: -1 } });
+  return doc ? asItem<SignInCode>(doc) : null;
+}
+
+export async function countSignInCodeAttempt(id: string) {
+  await (await signInCodes()).updateOne({ id }, { $inc: { attempts: 1 } });
+}
+
+export async function deleteSignInCodesFor(email: string) {
+  await (await signInCodes()).deleteMany({ email });
 }
 
 export async function getAdminAccountById(id: string) {

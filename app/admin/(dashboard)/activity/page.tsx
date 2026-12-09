@@ -26,6 +26,7 @@ export default async function AdminActivityPage() {
           { header: "When", cell: (row) => formatDate(row.at) },
           { header: "Summary", cell: (row) => <span className="font-medium">{row.summary}</span> },
           { header: "Section", cell: (row) => row.entity },
+          { header: "By", cell: (row) => row.by ?? "—" },
         ]}
       />
     </>

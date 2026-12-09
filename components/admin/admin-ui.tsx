@@ -94,16 +94,24 @@ export function AdminTable<T extends { id: string }>({
 export function siteSetup() {
   const areas = getSetupStatus();
   const ready = (id: SetupArea["id"]) => areas.find((item) => item.id === id)?.ready ?? false;
-  return { database: ready("database"), signIn: ready("sign-in"), uploads: ready("uploads"), missing: missingSettings(areas) };
+  return {
+    database: ready("database"),
+    signIn: ready("sign-in"),
+    emailSignIn: ready("email"),
+    uploads: ready("uploads"),
+    missing: missingSettings(areas),
+  };
 }
 
 /** Shown only when something is missing, so a working site carries no banner. Names what is missing. */
 export function NotConnectedNotice() {
-  const { database, missing } = siteSetup();
+  const { database, uploads, missing } = siteSetup();
   if (!missing.length) return null;
-  const summary = database
-    ? "Photo and file uploads are not set up yet; pasting a link still works."
-    : "The database is not connected, so changes can’t be saved yet.";
+  const summary = !database
+    ? "The database is not connected, so changes can’t be saved yet."
+    : !uploads
+      ? "Photo and file uploads are not set up yet; pasting a link still works."
+      : "Email sign-in codes are not set up yet; the shared password still works.";
   return (
     <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-5 py-3 text-sm text-amber-900">
       <p>

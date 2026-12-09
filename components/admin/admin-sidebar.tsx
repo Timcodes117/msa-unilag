@@ -38,9 +38,11 @@ type AdminSidebarProps = {
   showClose?: boolean;
   onClose?: () => void;
   className?: string;
+  /** Who is signed in, e.g. "Ada Obi · Super Admin". */
+  signedInAs?: string;
 };
 
-export function AdminSidebar({ onNavigate, showClose = false, onClose, className = "" }: AdminSidebarProps) {
+export function AdminSidebar({ onNavigate, showClose = false, onClose, className = "", signedInAs }: AdminSidebarProps) {
   const pathname = usePathname();
 
   function isActive(href: string) {
@@ -102,6 +104,7 @@ export function AdminSidebar({ onNavigate, showClose = false, onClose, className
       </nav>
 
       <div className="shrink-0 border-t border-slate-200 px-3 py-3">
+        {signedInAs ? <p className="truncate px-3 pb-2 text-xs text-slate-500" title={signedInAs}>Signed in as {signedInAs}</p> : null}
         <Link href={toPublicHref("/")} target="_blank" onClick={() => onNavigate?.()} className={item(false)}>
           <Icon d="M14 5h5v5M19 5l-8 8M10 6H6v12h12v-4" />
           View website
