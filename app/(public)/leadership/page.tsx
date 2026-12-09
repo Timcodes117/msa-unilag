@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
+import { previewMetadata } from "@/lib/preview";
 import { AboutMasthead } from "@/components/layout/about-masthead";
 import { Section } from "@/components/layout/container";
 import { ExecGrid } from "@/components/leadership/exec-grid";
 import { ExecProfiles } from "@/components/leadership/exec-profile-card";
 import { getExecutives, getSettings } from "@/lib/data/public";
 
-export const metadata: Metadata = { title: "Leadership" };
+export const metadata: Metadata = previewMetadata({
+  title: "Leadership",
+  description: "Meet the executives who run the Management Students Association.",
+  path: "/leadership",
+});
 
 export default async function LeadershipPage() {
   const [executives, settings] = await Promise.all([getExecutives(), getSettings()]);

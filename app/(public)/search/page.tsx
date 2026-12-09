@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { previewMetadata } from "@/lib/preview";
 import { Suspense } from "react";
 import { PageHeader, Section } from "@/components/layout/container";
 import { Button } from "@/components/ui/button";
@@ -7,7 +8,11 @@ import { EmptyState } from "@/components/ui/placeholder";
 import { searchSite } from "@/lib/data/search";
 import { pillFieldClass } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Search" };
+export const metadata: Metadata = previewMetadata({
+  title: "Search",
+  description: "Search notices, events, past questions, study resources and more across MSA UNILAG.",
+  path: "/search",
+});
 
 function SearchForm({ defaultValue }: { defaultValue?: string }) {
   return (
@@ -16,7 +21,7 @@ function SearchForm({ defaultValue }: { defaultValue?: string }) {
         type="search"
         name="q"
         defaultValue={defaultValue}
-        placeholder="Search news, events, leadership, past questions…"
+        placeholder="Search news, events, resources, associations…"
         aria-label="Search the website"
         className={pillFieldClass}
       />

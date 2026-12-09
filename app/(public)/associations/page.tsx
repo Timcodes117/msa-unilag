@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { previewMetadata } from "@/lib/preview";
 import { AboutMasthead } from "@/components/layout/about-masthead";
 import { Section } from "@/components/layout/container";
 import { Photo } from "@/components/ui/photo";
@@ -6,7 +7,11 @@ import { EmptyState } from "@/components/ui/placeholder";
 import Link from "next/link";
 import { getAcademicResources, getAssociations } from "@/lib/data/public";
 
-export const metadata: Metadata = { title: "Associations" };
+export const metadata: Metadata = previewMetadata({
+  title: "Associations",
+  description: "The departmental associations of the Faculty of Management Sciences, UNILAG.",
+  path: "/associations",
+});
 
 function siteHost(url: string) {
   try {

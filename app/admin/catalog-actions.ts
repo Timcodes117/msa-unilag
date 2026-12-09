@@ -13,7 +13,7 @@ import {
   text,
   type ContentActionState,
 } from "@/app/admin/form-helpers";
-import { requireAdmin } from "@/lib/auth";
+import { requireAdmin, requireSuperAdmin } from "@/lib/auth";
 import {
   deleteAcademicResourceById,
   deleteAdminAccountById,
@@ -313,7 +313,7 @@ export async function saveAdminAccount(
   _prev: ContentActionState,
   formData: FormData,
 ): Promise<ContentActionState> {
-  await requireAdmin();
+  const session = await requireSuperAdmin();
   try {
     const id = text(formData, "id") || newId();
     const existing = text(formData, "id") ? await getAdminAccountById(id) : null;
@@ -334,6 +334,9 @@ export async function saveAdminAccount(
       ...stamp(existing ?? undefined),
     };
 
+    if (session.kind === "account" && session.accountId === item.id && (item.role !== "super" || item.status !== "active")) {
+      throw new Error("You can't remove your own super admin access. Ask another super admin to do it.");
+    }
     await upsertAdminAccount(item);
     await recordActivity(`Saved administrator: ${item.name}`, "users");
     redirect(toAdminHref(`/admin/users/${item.id}?saved=1`));
@@ -343,7 +346,10 @@ export async function saveAdminAccount(
 }
 
 export async function deleteAdminAccount(id: string) {
-  await requireAdmin();
+  const session = await requireSuperAdmin();
+  if (session.kind === "account" && session.accountId === id) {
+    throw new Error("You can't remove your own account. Ask another super admin to do it.");
+  }
   await deleteAdminAccountById(id);
   await recordActivity("Removed an administrator account", "users");
   redirect(toAdminHref("/admin/users"));

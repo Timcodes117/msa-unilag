@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { previewMetadata } from "@/lib/preview";
 import { PageHeader, Section } from "@/components/layout/container";
 import { Chip } from "@/components/ui/chip";
 import { LinkCard } from "@/components/ui/card";
@@ -7,7 +8,12 @@ import { getEvents } from "@/lib/data/public";
 import type { MsaEvent } from "@/lib/types";
 import { formatEventDate } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Events" };
+export const metadata: Metadata = previewMetadata({
+  title: "Events",
+  description: "Upcoming and past programmes for the whole Faculty of Management Sciences.",
+  path: "/events",
+  image: "/ChromeEventsCalendarTicket.png",
+});
 
 function EventGrid({ events }: { events: MsaEvent[] }) {
   return (

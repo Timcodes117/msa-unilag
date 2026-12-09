@@ -189,4 +189,6 @@ export type ActivityEntry = {
   at: string;
   summary: string;
   entity: string;
+  /** Who made the change: an administrator's name, or "Shared password". */
+  by?: string;
 };

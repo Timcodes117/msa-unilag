@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { previewMetadata } from "@/lib/preview";
 import { PageHeader, Section } from "@/components/layout/container";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -6,7 +7,11 @@ import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/placeholder";
 import { getSettings, getSponsors } from "@/lib/data/public";
 
-export const metadata: Metadata = { title: "Sponsors" };
+export const metadata: Metadata = previewMetadata({
+  title: "Sponsors",
+  description: "Organisations that support MSA UNILAG programmes and students.",
+  path: "/sponsors",
+});
 
 export default async function SponsorsPage() {
   const [sponsors, settings] = await Promise.all([getSponsors(), getSettings()]);

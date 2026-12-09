@@ -24,7 +24,7 @@ function useCrumbs() {
   return crumbs;
 }
 
-export function AdminShell({ children }: { children: React.ReactNode }) {
+export function AdminShell({ children, signedInAs }: { children: React.ReactNode; signedInAs?: string }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const crumbs = useCrumbs();
 
@@ -58,12 +58,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         }`}
         aria-hidden={!mobileNavOpen}
       >
-        <AdminSidebar showClose onClose={() => setMobileNavOpen(false)} onNavigate={() => setMobileNavOpen(false)} />
+        <AdminSidebar signedInAs={signedInAs} showClose onClose={() => setMobileNavOpen(false)} onNavigate={() => setMobileNavOpen(false)} />
       </div>
 
       <div className="hidden w-60 shrink-0 border-r border-slate-200 lg:block">
         <div className="sticky top-0 h-screen">
-          <AdminSidebar />
+          <AdminSidebar signedInAs={signedInAs} />
         </div>
       </div>
 

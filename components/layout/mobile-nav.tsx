@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { ButtonLink } from "@/components/ui/button";
 import { IconMenu } from "@/components/ui/icon-well";
@@ -14,13 +14,14 @@ const groupLinks: Record<string, { allHref: string; allLabel: string }> = {
   Resources: { allHref: "/past-questions", allLabel: "All resources" },
 };
 
+const noSubscription = () => () => {};
+
 export function MobileNav() {
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
-  const [mounted, setMounted] = useState(false);
+  // False while server-rendering and hydrating, true in the browser: the menu is portalled into document.body.
+  const mounted = useSyncExternalStore(noSubscription, () => true, () => false);
   const titleId = useId();
-
-  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     if (!open) return;

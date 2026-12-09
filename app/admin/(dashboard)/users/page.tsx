@@ -4,6 +4,7 @@ import { AdminSearch } from "@/components/admin/admin-search";
 import { AdminPageHeader, AdminTable, NotConnectedNotice } from "@/components/admin/admin-ui";
 import { Badge } from "@/components/ui/badge";
 import { getAdminContent } from "@/lib/data/admin";
+import { requireAdmin } from "@/lib/auth";
 import { matchesQuery } from "@/lib/utils";
 import { toAdminHref } from "@/lib/urls";
 
@@ -19,6 +20,17 @@ const roleLabel = {
 };
 
 export default async function AdminUsersPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const session = await requireAdmin();
+  if (session.role !== "super") {
+    return (
+      <>
+        <AdminPageHeader title="Administrators" description="Only super admins can add, change or remove administrators." />
+        <p className="rounded-xl border border-slate-200 bg-white px-5 py-4 text-sm text-slate-600">
+          You are signed in as {session.name}. Ask a super admin if your role or email needs changing.
+        </p>
+      </>
+    );
+  }
   const [{ accounts }, { q = "" }] = await Promise.all([getAdminContent(), searchParams]);
   const rows = accounts.filter((row) => matchesQuery(q, row.name, row.email, row.role));
 
@@ -26,7 +38,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
     <>
       <AdminPageHeader
         title="Administrators"
-        description="Roles are stored here. Sign-in still uses the shared password until accounts are connected."
+        description="Each active administrator signs in with a one-time code sent to their email. Deactivating an account signs it out at once. Only super admins can manage this list."
         createLabel="Add administrator"
         createHref="/admin/users/new"
       />

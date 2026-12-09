@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
+import { previewMetadata } from "@/lib/preview";
 import { GalleryAlbum } from "@/components/gallery/gallery-album";
 import { PageHeader, Section } from "@/components/layout/container";
 import { EmptyState } from "@/components/ui/placeholder";
 import { getGalleryAlbums } from "@/lib/data/public";
 import { formatDate } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Gallery" };
+export const metadata: Metadata = previewMetadata({
+  title: "Gallery",
+  description: "Photos and media from MSA events and activities.",
+  path: "/gallery",
+});
 
 const linkClass =
   "inline-flex h-10 items-center rounded-full border border-ink/15 bg-white px-4 text-sm font-medium text-ink hover:bg-wash";

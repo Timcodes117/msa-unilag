@@ -61,7 +61,10 @@ export default async function AdminOverviewPage() {
             {content.activity.map((entry) => (
               <li key={entry.id} className="flex flex-wrap items-baseline justify-between gap-2 py-3 text-sm">
                 <span className="text-slate-800">{entry.summary}</span>
-                <span className="text-xs text-slate-400">{formatDate(entry.at)}</span>
+                <span className="text-xs text-slate-400">
+                  {entry.by ? `${entry.by} · ` : null}
+                  {formatDate(entry.at)}
+                </span>
               </li>
             ))}
           </ul>
@@ -76,7 +79,10 @@ export default async function AdminOverviewPage() {
           rows={[
             { label: "Database", value: state(setup.database, "Connected", "Not connected") },
             { label: "Photo uploads", value: state(setup.uploads, "Ready", "Not set up") },
-            { label: "Admin sign-in", value: state(setup.signIn, "Shared password", "Needs fixing") },
+            {
+              label: "Admin sign-in",
+              value: state(setup.signIn, setup.emailSignIn ? "Email codes" : "Shared password only", "Needs fixing"),
+            },
             { label: "Academic session", value: content.settings.currentSession },
           ]}
         >

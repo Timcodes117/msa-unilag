@@ -16,7 +16,7 @@ export type SettingCheck = {
 };
 
 export type SetupArea = {
-  id: "database" | "sign-in" | "uploads";
+  id: "database" | "sign-in" | "email" | "uploads";
   title: string;
   /** What stops working while this area is incomplete. */
   impact: string;
@@ -72,7 +72,11 @@ export function getSetupStatus(): SetupArea[] {
       ),
     ]),
     area("sign-in", "Admin sign-in", "Nobody can sign in to the admin.", [
-      check("ADMIN_PASSWORD", "The shared password for signing in to the admin.", "Choose a strong password and share it only with admins."),
+      check(
+        "ADMIN_PASSWORD",
+        "Emergency shared password, for when email sign-in is down. Changes made with it are logged as “Shared password”.",
+        "Choose a strong password and give it only to the people who look after the site.",
+      ),
       check(
         "SESSION_SECRET",
         "Random key that keeps admins signed in securely.",
@@ -80,6 +84,25 @@ export function getSetupStatus(): SetupArea[] {
         (raw) => (raw.length < 32 ? `Too short: ${raw.length} characters, needs at least 32` : undefined),
       ),
     ]),
+    area(
+      "email",
+      "Email sign-in codes",
+      "Administrators can't sign in with a code sent to their email; only the shared password works.",
+      [
+        check(
+          "RESEND_API_KEY",
+          "Key for sending sign-in codes by email through Resend.",
+          "resend.com → API Keys → Create API key with “Sending access”. It starts with re_.",
+          (raw) => (raw.startsWith("re_") ? undefined : "Doesn't look like a Resend key: it should start with re_"),
+        ),
+        check(
+          "EMAIL_FROM",
+          "Who the codes come from, on a domain verified in Resend.",
+          "e.g. MSA UNILAG Admin <admin@msaunilag.ng>. Verify msaunilag.ng under Resend → Domains first.",
+          (raw) => (/^([^<>]+<)?[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+>?$/.test(raw) ? undefined : "Should be an email address, optionally with a name: Name <admin@msaunilag.ng>"),
+        ),
+      ],
+    ),
     area("uploads", "Photo and file uploads", "Admins can't upload photos or files; pasting a link still works.", [
       check(
         "R2_ACCOUNT_ID",

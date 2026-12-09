@@ -53,7 +53,7 @@ export default async function AdminSetupPage() {
         }
       >
         {allReady
-          ? "Everything is set up. The database, admin sign-in and uploads are all ready."
+          ? "Everything is set up. The database, admin sign-in, email codes and uploads are all ready."
           : settingsReady
             ? "All settings are present, but the site can’t reach the database. See the connection test below."
             : "Some settings are missing. Add them in Vercel → your project → Settings → Environment Variables (tick Production), then redeploy."}
