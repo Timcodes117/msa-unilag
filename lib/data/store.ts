@@ -86,9 +86,14 @@ async function prepareStore() {
   );
   await Promise.all(
     Object.values(ID_COLLECTIONS).map(async (name) => {
-      const keys = [{ key: { id: 1 }, unique: true as const }];
-      if (name === ID_COLLECTIONS.adminAccounts) keys.push({ key: { email: 1 }, unique: true });
-      await db.collection(name).createIndexes(keys);
+      await db.collection(name).createIndexes(
+        name === ID_COLLECTIONS.adminAccounts
+          ? [
+              { key: { id: 1 }, unique: true },
+              { key: { email: 1 }, unique: true },
+            ]
+          : [{ key: { id: 1 }, unique: true }],
+      );
     }),
   );
   await db.collection(PAGES).createIndexes([{ key: { slug: 1 }, unique: true }]);

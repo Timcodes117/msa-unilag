@@ -48,7 +48,13 @@ export function PastQuestionForm({ item }: { item?: PastQuestion }) {
               <option value="restricted">Restricted</option>
             </select>
           </Field>
-          <FileUrlField defaultUrl={item?.fileUrl ?? ""} />
+          <FileUrlField
+            defaultUrl={item?.fileUrl ?? ""}
+            label="Google Drive link"
+            allowUpload={false}
+            placeholder="https://drive.google.com/…"
+            hint="Paste a share link anyone can open. Past questions are not uploaded to R2."
+          />
         </EditorCard>
         <EditorCard>
           <EditorActions

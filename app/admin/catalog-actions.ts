@@ -116,8 +116,8 @@ export async function saveSettings(
       throw new Error("Use a session like 2026/2027.");
     }
     const existing = await getSettingsRecord();
-    const labels = form.getAll("socialLabel").map((value) => String(value).trim());
-    const hrefs = form.getAll("socialHref").map((value) => String(value).trim());
+    const labels = formData.getAll("socialLabel").map((value) => String(value).trim());
+    const hrefs = formData.getAll("socialHref").map((value) => String(value).trim());
     const socials = labels
       .map((label, index) => ({ label, href: hrefs[index] ?? "" }))
       .filter((row) => row.label && row.href);
@@ -294,6 +294,15 @@ export async function deleteSponsor(id: string) {
   redirect(toAdminHref("/admin/sponsors"));
 }
 
+function isDriveLink(value: string) {
+  try {
+    const host = new URL(value).hostname.toLowerCase();
+    return host === "drive.google.com" || host.endsWith(".drive.google.com") || host === "docs.google.com";
+  } catch {
+    return false;
+  }
+}
+
 export async function savePastQuestion(
   _prev: ContentActionState,
   formData: FormData,
@@ -312,6 +321,10 @@ export async function savePastQuestion(
     const semester = text(formData, "semester") === "Second" ? "Second" : "First";
     const level = numberFrom(formData, "level") ?? existing?.level ?? 100;
 
+    const fileUrl = text(formData, "fileUrl");
+    if (fileUrl && !isDriveLink(fileUrl)) throw new Error("Paste a Google Drive link.");
+    if (intent === "publish" && !fileUrl) throw new Error("Add a Google Drive link before publishing.");
+
     const item: PastQuestion = {
       id,
       courseCode,
@@ -319,7 +332,7 @@ export async function savePastQuestion(
       level,
       session,
       semester,
-      fileUrl: text(formData, "fileUrl") || existing?.fileUrl,
+      fileUrl: fileUrl || undefined,
       access: text(formData, "access") === "restricted" ? "restricted" : "public",
       status: statusOf(intent),
     };

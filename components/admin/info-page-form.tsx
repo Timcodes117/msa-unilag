@@ -29,7 +29,9 @@ export function InfoPageForm({ item }: { item: InfoPage }) {
             name="documentUrl"
             label="Constitution PDF"
             defaultUrl={item.documentUrl ?? ""}
-            hint="Paste a file URL, or keep /constitution.pdf until R2 is connected."
+            purpose="constitution"
+            accept="application/pdf,.pdf"
+            hint="Upload the PDF to the faculty R2 bucket, or keep /constitution.pdf."
           />
         ) : null}
       </EditorCard>

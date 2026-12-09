@@ -86,7 +86,7 @@ export async function uploadR2Object(
   });
 
   if (!response.ok) {
-    throw new Error("R2 upload failed.");
+    throw new Error(`R2 upload failed (${response.status}).`);
   }
 
   return { key, url: `${publicBase}/${key}` };

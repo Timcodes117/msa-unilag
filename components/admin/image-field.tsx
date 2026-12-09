@@ -43,7 +43,7 @@ export function ImageField({
   return (
     <div className="space-y-4">
       <input type="hidden" name="imageSrc" value={url} />
-      <Field label="Image" hint="Upload a file, or paste a URL. Direct hosting moves to R2 at deploy.">
+      <Field label="Image" hint="Upload a file to the faculty R2 bucket, or paste a URL.">
         <input
           type="file"
           accept="image/*"

@@ -8,6 +8,7 @@ import { toPublicHref } from "@/lib/urls";
 import { DeleteContentButton } from "./delete-content-button";
 import { EditorActions } from "./editor-actions";
 import { EditorCard, Field } from "./editor-field";
+import { FileUrlField } from "./file-url-field";
 import { ImageField } from "./image-field";
 
 const initial: ContentActionState = { error: null };
@@ -57,13 +58,23 @@ export function GalleryForm({ item }: { item?: GalleryItem }) {
         <EditorCard>
           {kind === "image" && sourceType === "upload" ? (
             <ImageField purpose="gallery" defaultUrl={defaultUrl} includeAlt={false} />
+          ) : sourceType === "drive" ? (
+            <FileUrlField
+              name="mediaUrl"
+              label="Google Drive URL"
+              defaultUrl={defaultUrl}
+              allowUpload={false}
+              hint="Paste a share link. Anyone with the link must be able to view it."
+            />
           ) : (
-            <Field
-              label={sourceType === "drive" ? "Google Drive URL" : "Video URL"}
-              hint="Direct file upload for video waits on R2. You can paste a Drive or file link now."
-            >
-              <input name="mediaUrl" defaultValue={defaultUrl} placeholder="https://" className={fieldClass} />
-            </Field>
+            <FileUrlField
+              name="mediaUrl"
+              label="Video"
+              defaultUrl={defaultUrl}
+              purpose="gallery"
+              accept="video/*"
+              hint="Upload the video to the faculty R2 bucket, or paste a file link."
+            />
           )}
         </EditorCard>
         <EditorCard>

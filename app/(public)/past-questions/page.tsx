@@ -23,9 +23,9 @@ export default async function PastQuestionsPage() {
         <>
           <Section className="pb-0 sm:pb-0">
             <p className="max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
-              Papers are listed by course code so you can find the right sitting quickly. Download
-              buttons appear when a file has been uploaded; listed papers can still be requested
-              through your class representative or the MSA academic desk.
+              Papers are listed by course code so you can find the right sitting quickly. Open a
+              paper on Google Drive when a link is available. Listed papers without a link can
+              still be requested through your class representative or the MSA academic desk.
             </p>
           </Section>
           {levels.length > 1 && (
@@ -59,12 +59,14 @@ export default async function PastQuestionsPage() {
                         {question.fileUrl ? (
                           <a
                             href={question.fileUrl}
+                            target="_blank"
+                            rel="noreferrer"
                             className="shrink-0 rounded-full bg-ink px-3.5 py-1.5 text-[13px] font-medium text-white"
                           >
-                            Download
+                            Open
                           </a>
                         ) : (
-                          <Badge>No file yet</Badge>
+                          <Badge>No link yet</Badge>
                         )}
                       </div>
                     </li>

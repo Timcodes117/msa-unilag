@@ -92,7 +92,9 @@ export function NotConnectedNotice() {
   return (
     <p className="rounded-[28px] bg-white px-6 py-4 text-sm text-slate-600 shadow-[0_8px_40px_-12px_rgba(15,23,42,0.08)]">
       {process.env.MONGODB_URI?.trim()
-        ? "Database is connected. Editors save to Atlas. File hosting still uses the current upload route until R2 is wired."
+        ? process.env.R2_PUBLIC_BASE_URL?.trim()
+          ? "Database and file storage are connected. Uploads go to Cloudflare R2."
+          : "Database is connected. Set R2_PUBLIC_BASE_URL so uploads go to the faculty R2 bucket."
         : "Screens are ready. Saving needs MONGODB_URI. Until then the public site still uses placeholder content."}
     </p>
   );

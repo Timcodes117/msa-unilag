@@ -23,7 +23,7 @@ export default async function AdminPastQuestionsPage({
       <AdminPageHeader
         title="Past Questions"
         description="Public by default. Only mark items restricted when MSA has confirmed it."
-        createLabel="Upload past question"
+        createLabel="Add past question"
         createHref="/admin/past-questions/new"
       />
       <NotConnectedNotice />
