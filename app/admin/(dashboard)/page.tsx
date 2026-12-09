@@ -4,6 +4,9 @@ import { getAdminContent } from "@/lib/data/admin";
 import { formatDate } from "@/lib/utils";
 import { toAdminHref } from "@/lib/urls";
 
+/** Admin pages read the sign-in cookie for every request, so navigating to one may wait for the server. */
+export const instant = false;
+
 export default async function AdminOverviewPage() {
   const content = await getAdminContent();
 
@@ -73,10 +76,14 @@ export default async function AdminOverviewPage() {
           rows={[
             { label: "Database", value: state(setup.database, "Connected", "Not connected") },
             { label: "Photo uploads", value: state(setup.uploads, "Ready", "Not set up") },
-            { label: "Admin sign-in", value: "Shared password" },
+            { label: "Admin sign-in", value: state(setup.signIn, "Shared password", "Needs fixing") },
             { label: "Academic session", value: content.settings.currentSession },
           ]}
-        />
+        >
+          <Link href={toAdminHref("/admin/setup")} className="text-sm font-medium text-blue-700 hover:underline">
+            {setup.missing.length ? `${setup.missing.length} setting${setup.missing.length === 1 ? "" : "s"} missing, see details →` : "View setup status →"}
+          </Link>
+        </DetailList>
         <DetailList
           title="Quick actions"
           rows={[

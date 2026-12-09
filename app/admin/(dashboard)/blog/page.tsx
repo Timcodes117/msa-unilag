@@ -6,6 +6,9 @@ import { getAdminContent } from "@/lib/data/admin";
 import { formatDate, matchesQuery } from "@/lib/utils";
 import { toAdminHref } from "@/lib/urls";
 
+/** Admin pages read the sign-in cookie for every request, so navigating to one may wait for the server. */
+export const instant = false;
+
 export const metadata: Metadata = { title: "Blog" };
 
 export default async function AdminBlogPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {

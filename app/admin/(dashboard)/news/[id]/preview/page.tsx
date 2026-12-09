@@ -3,6 +3,9 @@ import { notFound } from "next/navigation";
 import { NewsThread, type FeedPost } from "@/components/news/social-feed";
 import { getAdminAnnouncement } from "@/lib/data/admin";
 
+/** Admin pages read the sign-in cookie for every request, so navigating to one may wait for the server. */
+export const instant = false;
+
 export const metadata: Metadata = { title: "Preview announcement" };
 
 export default async function PreviewAnnouncementPage({ params }: { params: Promise<{ id: string }> }) {

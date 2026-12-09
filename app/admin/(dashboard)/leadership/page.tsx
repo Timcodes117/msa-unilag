@@ -7,6 +7,9 @@ import { getAdminContent } from "@/lib/data/admin";
 import { matchesQuery } from "@/lib/utils";
 import { toAdminHref } from "@/lib/urls";
 
+/** Admin pages read the sign-in cookie for every request, so navigating to one may wait for the server. */
+export const instant = false;
+
 export const metadata: Metadata = { title: "Leadership" };
 
 export default async function AdminLeadershipPage({

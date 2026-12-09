@@ -28,6 +28,7 @@ const icons: Record<string, string> = {
   "/admin/pages": "M6 4h12v16H6zM9 8h6M9 12h6",
   "/admin/users": "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0",
   "/admin/activity": "M4 19V5M4 19h16M8 15l3-4 2 2 4-6",
+  "/admin/setup": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM8.5 12.5l2.5 2.5 4.5-5",
   "/admin/settings": "M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM12 3v2M12 19v2M3 12h2M19 12h2",
 };
 

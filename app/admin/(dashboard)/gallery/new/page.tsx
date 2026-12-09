@@ -4,6 +4,9 @@ import { AlbumDetailsForm } from "@/components/admin/gallery/album-details-form"
 import { AlbumSteps } from "@/components/admin/gallery/album-steps";
 import { requireAdmin } from "@/lib/auth";
 
+/** Admin pages read the sign-in cookie for every request, so navigating to one may wait for the server. */
+export const instant = false;
+
 export const metadata: Metadata = { title: "New album" };
 
 export default async function NewAlbumPage() {
