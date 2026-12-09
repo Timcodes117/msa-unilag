@@ -181,7 +181,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
                       )}
                     >
                       <div className="max-w-[58%] lg:max-w-none">
-                        <p className="font-display text-[17px] font-medium leading-snug tracking-tight text-white sm:text-xl">
+                        <p className="line-clamp-2 font-display text-[17px] font-medium leading-snug tracking-tight text-white sm:text-xl">
                           {slide.title}
                         </p>
                         {slide.subtitle && (

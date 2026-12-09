@@ -136,6 +136,23 @@ export type PastQuestion = {
   status: Status;
 };
 
+/** A folder of study materials for a level, such as a semester's course outlines and slides on Google Drive. */
+export type AcademicResource = {
+  id: string;
+  title: string;
+  /** Slug of the department association it belongs to; empty for faculty-wide material. */
+  association?: string;
+  /** 100, 200, … for one level; 0 for material that applies to every level. */
+  level: number;
+  /** Leave empty for material that covers the whole session. */
+  semester?: "First" | "Second";
+  /** Without a link, the entry is shown as a note, e.g. that resources are on their way. */
+  url?: string;
+  description?: string;
+  order: number;
+  status: Status;
+};
+
 export type InfoPage = {
   slug: "about" | "constitution";
   title: string;

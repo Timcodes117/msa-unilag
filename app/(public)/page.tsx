@@ -167,7 +167,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <Hero nextEvent={upcoming[0]} />
+      <Hero nextEvent={upcoming[0]} latestNews={announcements.find((item) => item.pinned) ?? announcements[0]} />
       <OverlapStack upcoming={programmes} />
 
       <div className="relative z-20 bg-white">

@@ -18,6 +18,7 @@ import type {
   PastQuestion,
   SiteSettings,
   Sponsor,
+  AcademicResource,
 } from "@/lib/types";
 
 export { isMongoConfigured as isContentStoreWritable };
@@ -35,6 +36,7 @@ const ID_COLLECTIONS = {
   galleryItems: "galleryItems",
   sponsors: "sponsors",
   pastQuestions: "pastQuestions",
+  academicResources: "academicResources",
   adminAccounts: "adminAccounts",
 } as const;
 
@@ -211,6 +213,7 @@ async function prepareStore() {
   await seedIfEmpty(ID_COLLECTIONS.galleryItems, source.galleryItems);
   await seedIfEmpty(ID_COLLECTIONS.sponsors, source.sponsors);
   await seedIfEmpty(ID_COLLECTIONS.pastQuestions, source.pastQuestions);
+  await seedIfEmpty(ID_COLLECTIONS.academicResources, source.academicResources);
   await seedIfEmpty(PAGES, source.infoPages);
 
   const settingsCol = db.collection(SETTINGS);
@@ -409,6 +412,22 @@ export async function getAssociationById(id: string) {
 
 export async function getGalleryItemById(id: string) {
   return findById<GalleryItem>(ID_COLLECTIONS.galleryItems, id, source.galleryItems);
+}
+
+export async function listAcademicResources() {
+  return listAll<AcademicResource>(ID_COLLECTIONS.academicResources, source.academicResources);
+}
+
+export async function getAcademicResourceById(id: string) {
+  return findById<AcademicResource>(ID_COLLECTIONS.academicResources, id, source.academicResources);
+}
+
+export async function upsertAcademicResource(item: AcademicResource) {
+  await upsertById(ID_COLLECTIONS.academicResources, item);
+}
+
+export async function deleteAcademicResourceById(id: string) {
+  await removeById(ID_COLLECTIONS.academicResources, id);
 }
 
 export async function getSponsorById(id: string) {

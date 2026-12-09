@@ -24,6 +24,7 @@ const icons: Record<string, string> = {
   "/admin/gallery": "M4 6h16v12H4zM8 14l2.5-2.5L13 14l2-2 3 3",
   "/admin/sponsors": "M12 3l2.2 4.6L19 8.2l-3.5 3.4.8 4.9L12 14.8 7.7 16.5l.8-4.9L5 8.2l4.8-.6L12 3z",
   "/admin/past-questions": "M7 4h7l4 4v12H7zM14 4v4h4M9 12h6M9 16h6",
+  "/admin/resources": "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM8 13h8",
   "/admin/associations": "M7 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM17 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM4 20a5 5 0 0 1 6 0M14 20a5 5 0 0 1 6 0",
   "/admin/pages": "M6 4h12v16H6zM9 8h6M9 12h6",
   "/admin/users": "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0",
