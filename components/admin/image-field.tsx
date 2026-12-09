@@ -10,7 +10,7 @@ export function ImageField({
   defaultAlt = "",
   includeAlt = true,
 }: {
-  purpose: "news" | "blog" | "events";
+  purpose: "news" | "blog" | "events" | "leadership" | "gallery" | "sponsors" | "associations";
   defaultUrl?: string;
   defaultAlt?: string;
   includeAlt?: boolean;
@@ -43,7 +43,7 @@ export function ImageField({
   return (
     <div className="space-y-4">
       <input type="hidden" name="imageSrc" value={url} />
-      <Field label="Image" hint="Upload a file, or paste a URL if Cloudinary is not set up.">
+      <Field label="Image" hint="Upload a file, or paste a URL. Direct hosting moves to R2 at deploy.">
         <input
           type="file"
           accept="image/*"

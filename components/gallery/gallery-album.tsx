@@ -9,6 +9,7 @@ export type GalleryViewItem = {
   id: string;
   title: string;
   src: string;
+  kind?: "image" | "video";
 };
 
 function CloseIcon() {
@@ -76,11 +77,21 @@ export function GalleryAlbum({ items }: { items: GalleryViewItem[] }) {
               aria-label={`View ${item.title}`}
             >
               <div className="relative overflow-hidden rounded-[1.35rem]">
-                <Photo
-                  src={item.src}
-                  alt={item.title}
-                  className={bentoAspects[index % bentoAspects.length]}
-                />
+                {item.kind === "video" ? (
+                  <video
+                    src={item.src}
+                    className={`${bentoAspects[index % bentoAspects.length]} w-full object-cover`}
+                    muted
+                    playsInline
+                    preload="metadata"
+                  />
+                ) : (
+                  <Photo
+                    src={item.src}
+                    alt={item.title}
+                    className={bentoAspects[index % bentoAspects.length]}
+                  />
+                )}
                 <p className="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-ink/70 to-transparent px-4 pb-4 pt-10 text-sm font-medium text-white">
                   {item.title}
                 </p>
@@ -114,14 +125,18 @@ export function GalleryAlbum({ items }: { items: GalleryViewItem[] }) {
               className="relative mx-auto h-full max-w-5xl"
               onClick={(event) => event.stopPropagation()}
             >
-              <Image
-                src={current.src}
-                alt={current.title}
-                fill
-                sizes="100vw"
-                className="object-contain"
-                priority
-              />
+              {current.kind === "video" ? (
+                <video src={current.src} className="h-full w-full object-contain" controls autoPlay />
+              ) : (
+                <Image
+                  src={current.src}
+                  alt={current.title}
+                  fill
+                  sizes="100vw"
+                  className="object-contain"
+                  priority
+                />
+              )}
             </div>
             {items.length > 1 ? (
               <>

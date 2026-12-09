@@ -1,11 +1,22 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { AdminSearch } from "@/components/admin/admin-search";
 import { AdminPageHeader, AdminTable, NotConnectedNotice, StatusBadge } from "@/components/admin/admin-ui";
 import { getAdminContent } from "@/lib/data/admin";
+import { matchesQuery } from "@/lib/utils";
+import { toAdminHref } from "@/lib/urls";
 
 export const metadata: Metadata = { title: "Past Questions" };
 
-export default async function AdminPastQuestionsPage() {
-  const { pastQuestions } = await getAdminContent();
+export default async function AdminPastQuestionsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const [{ pastQuestions }, { q = "" }] = await Promise.all([getAdminContent(), searchParams]);
+  const rows = pastQuestions.filter((row) =>
+    matchesQuery(q, row.courseCode, row.courseTitle, row.session, row.level),
+  );
 
   return (
     <>
@@ -13,17 +24,19 @@ export default async function AdminPastQuestionsPage() {
         title="Past Questions"
         description="Public by default. Only mark items restricted when MSA has confirmed it."
         createLabel="Upload past question"
+        createHref="/admin/past-questions/new"
       />
       <NotConnectedNotice />
+      <AdminSearch placeholder="Search course code or title" />
       <AdminTable
-        rows={pastQuestions}
+        rows={rows}
         columns={[
           {
             header: "Course",
             cell: (row) => (
-              <span>
-                <span className="font-medium">{row.courseCode}</span> {row.courseTitle}
-              </span>
+              <Link href={toAdminHref(`/admin/past-questions/${row.id}`)} className="font-medium text-slate-900 hover:underline">
+                {row.courseCode} {row.courseTitle}
+              </Link>
             ),
           },
           { header: "Level", cell: (row) => row.level },

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { logout } from "@/app/admin/actions";
 import { adminNav } from "@/lib/site";
+import { internalAdminPath, toAdminHref, toPublicHref } from "@/lib/urls";
 
 function Icon({ d }: { d: string }) {
   return (
@@ -22,7 +23,10 @@ const icons: Record<string, string> = {
   "/admin/gallery": "M4 6h16v12H4zM8 14l2.5-2.5L13 14l2-2 3 3",
   "/admin/sponsors": "M12 3l2.2 4.6L19 8.2l-3.5 3.4.8 4.9L12 14.8 7.7 16.5l.8-4.9L5 8.2l4.8-.6L12 3z",
   "/admin/past-questions": "M7 4h7l4 4v12H7zM14 4v4h4M9 12h6M9 16h6",
+  "/admin/associations": "M7 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM17 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM4 20a5 5 0 0 1 6 0M14 20a5 5 0 0 1 6 0",
   "/admin/pages": "M6 4h12v16H6zM9 8h6M9 12h6",
+  "/admin/users": "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0",
+  "/admin/activity": "M4 19V5M4 19h16M8 15l3-4 2 2 4-6",
   "/admin/settings": "M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM12 3v2M12 19v2M3 12h2M19 12h2",
 };
 
@@ -37,8 +41,9 @@ export function AdminSidebar({ onNavigate, showClose = false, onClose, className
   const pathname = usePathname();
 
   function isActive(href: string) {
-    if (href === "/admin") return pathname === "/admin";
-    return pathname === href || pathname.startsWith(`${href}/`);
+    const current = internalAdminPath(pathname);
+    if (href === "/admin") return current === "/admin";
+    return current === href || current.startsWith(`${href}/`);
   }
 
   return (
@@ -67,7 +72,7 @@ export function AdminSidebar({ onNavigate, showClose = false, onClose, className
           return (
             <Link
               key={item.href}
-              href={item.href}
+              href={toAdminHref(item.href)}
               onClick={() => onNavigate?.()}
               className={`flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition-all ${
                 active
@@ -85,7 +90,7 @@ export function AdminSidebar({ onNavigate, showClose = false, onClose, className
       <p className="mt-8 px-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Others</p>
       <div className="mt-3 flex flex-col gap-1">
         <Link
-          href="/"
+          href={toPublicHref("/")}
           target="_blank"
           onClick={() => onNavigate?.()}
           className="flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"

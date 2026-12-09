@@ -1,20 +1,33 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { AdminSearch } from "@/components/admin/admin-search";
 import { AdminPageHeader, AdminTable, NotConnectedNotice, StatusBadge } from "@/components/admin/admin-ui";
 import { getAdminContent } from "@/lib/data/admin";
+import { matchesQuery } from "@/lib/utils";
+import { toAdminHref } from "@/lib/urls";
 
 export const metadata: Metadata = { title: "Sponsors" };
 
-export default async function AdminSponsorsPage() {
-  const { sponsors } = await getAdminContent();
+export default async function AdminSponsorsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const [{ sponsors }, { q = "" }] = await Promise.all([getAdminContent(), searchParams]);
+  const rows = sponsors.filter((row) => matchesQuery(q, row.name, row.tier, row.description));
 
   return (
     <>
-      <AdminPageHeader title="Sponsors" createLabel="Add sponsor" />
+      <AdminPageHeader title="Sponsors" createLabel="Add sponsor" createHref="/admin/sponsors/new" />
       <NotConnectedNotice />
+      <AdminSearch placeholder="Search sponsors" />
       <AdminTable
-        rows={sponsors}
+        rows={rows}
         columns={[
-          { header: "Name", cell: (row) => <span className="font-medium">{row.name}</span> },
+          {
+            header: "Name",
+            cell: (row) => (
+              <Link href={toAdminHref(`/admin/sponsors/${row.id}`)} className="font-medium text-slate-900 hover:underline">
+                {row.name}
+              </Link>
+            ),
+          },
           { header: "Tier", cell: (row) => row.tier ?? "—" },
           { header: "Website", cell: (row) => row.website ?? "—" },
           { header: "Status", cell: (row) => <StatusBadge status={row.status} /> },

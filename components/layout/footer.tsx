@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/layout/container";
 import { Logo } from "@/components/ui/logo";
-import { site } from "@/lib/site";
+import { getSettings } from "@/lib/data/public";
 
 const quickLinks = [
   { label: "Home", href: "/" },
@@ -19,8 +19,9 @@ const socialIcons = {
   LinkedIn: LinkedInIcon,
 } as const;
 
-export function Footer() {
-  const email = site.contact.email;
+export async function Footer() {
+  const settings = await getSettings();
+  const email = settings.contact.email;
 
   return (
     <footer className="relative z-20 border-t border-[#E8ECF1] bg-white">
@@ -47,9 +48,8 @@ export function Footer() {
           <div>
             <p className="text-sm font-semibold text-ink">Get in Touch</p>
             <ul className="mt-4 flex gap-2.5">
-              {site.socials.map((social) => {
+              {settings.socials.map((social) => {
                 const Icon = socialIcons[social.label as keyof typeof socialIcons];
-                if (!Icon) return null;
                 return (
                   <li key={social.label}>
                     <a
@@ -59,7 +59,7 @@ export function Footer() {
                       rel="noopener noreferrer"
                       className="flex size-11 items-center justify-center rounded-full border border-[#E7EBF0] text-ink hover:bg-[#F5F6F8]"
                     >
-                      <Icon />
+                      {Icon ? <Icon /> : social.label.slice(0, 1)}
                     </a>
                   </li>
                 );

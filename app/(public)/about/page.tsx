@@ -18,6 +18,8 @@ export default async function AboutPage() {
     getExecutives(),
     getSettings(),
   ]);
+  const contact = settings.contact;
+  const socials = settings.socials;
   const paragraphs = (page?.body ?? "")
     .split(/\n\s*\n/)
     .map((paragraph) => paragraph.trim())
@@ -110,27 +112,27 @@ export default async function AboutPage() {
             <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-1">
               <div>
                 <p className="text-sm font-bold uppercase tracking-[0.12em] text-ink">Location</p>
-                <p className="mt-2 max-w-xs text-base leading-relaxed">{site.contact.address}</p>
+                <p className="mt-2 max-w-xs text-base leading-relaxed">{contact.address}</p>
               </div>
               <div>
                 <p className="text-sm font-bold uppercase tracking-[0.12em] text-ink">Call us</p>
-                {site.contact.phone ? (
+                {contact.phone ? (
                   <a
-                    href={site.contact.tel ?? `tel:${site.contact.phone}`}
+                    href={contact.tel ?? `tel:${contact.phone}`}
                     className="mt-2 block text-base font-semibold text-ink underline underline-offset-4"
                   >
-                    {formatPhone(site.contact.phone)}
+                    {formatPhone(contact.phone)}
                   </a>
                 ) : null}
               </div>
               <div>
                 <p className="text-sm font-bold uppercase tracking-[0.12em] text-ink">Official email</p>
-                {site.contact.email ? (
+                {contact.email ? (
                   <a
-                    href={`mailto:${site.contact.email}`}
+                    href={`mailto:${contact.email}`}
                     className="mt-2 block text-base font-semibold text-ink underline underline-offset-4"
                   >
-                    {site.contact.email}
+                    {contact.email}
                   </a>
                 ) : null}
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -140,7 +142,7 @@ export default async function AboutPage() {
               <div>
                 <p className="text-sm font-bold uppercase tracking-[0.12em] text-ink">Social</p>
                 <ul className="mt-2 space-y-1 text-sm">
-                  {site.socials.map((social) => (
+                  {socials.map((social) => (
                     <li key={social.label}>
                       <a
                         href={social.href}

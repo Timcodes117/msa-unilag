@@ -1,33 +1,32 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AdminSearch } from "@/components/admin/admin-search";
 import { AdminPageHeader, AdminTable, NotConnectedNotice, StatusBadge } from "@/components/admin/admin-ui";
 import { getAdminContent } from "@/lib/data/admin";
-import { isContentStoreWritable } from "@/lib/data/store";
-import { formatEventDate } from "@/lib/utils";
+import { formatEventDate, matchesQuery } from "@/lib/utils";
+import { toAdminHref } from "@/lib/urls";
 
 export const metadata: Metadata = { title: "Events" };
 
-export default async function AdminEventsPage() {
-  const { events } = await getAdminContent();
-  const writable = isContentStoreWritable();
+export default async function AdminEventsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const [{ events }, { q = "" }] = await Promise.all([getAdminContent(), searchParams]);
+  const rows = events.filter((row) => matchesQuery(q, row.title, row.location, row.summary));
 
   return (
     <>
-      <AdminPageHeader title="Events" createLabel="New event" createHref={writable ? "/admin/events/new" : undefined} />
+      <AdminPageHeader title="Events" createLabel="New event" createHref="/admin/events/new" />
       <NotConnectedNotice />
+      <AdminSearch placeholder="Search events" />
       <AdminTable
-        rows={events}
+        rows={rows}
         columns={[
           {
             header: "Title",
-            cell: (row) =>
-              writable ? (
-                <Link href={`/admin/events/${row.id}`} className="font-medium text-slate-900 hover:underline">
-                  {row.title}
-                </Link>
-              ) : (
-                <span className="font-medium">{row.title}</span>
-              ),
+            cell: (row) => (
+              <Link href={toAdminHref(`/admin/events/${row.id}`)} className="font-medium text-slate-900 hover:underline">
+                {row.title}
+              </Link>
+            ),
           },
           { header: "Date", cell: (row) => formatEventDate(row.startsAt) },
           { header: "Location", cell: (row) => row.location ?? "TBA" },

@@ -2,19 +2,46 @@ import "server-only";
 import type { Document } from "mongodb";
 import { getDb, isMongoConfigured } from "@/integrations/mongodb/client";
 import * as source from "@/lib/placeholders";
-import type { Announcement, BlogPost, MsaEvent, NewsComment } from "@/lib/types";
+import type {
+  ActivityEntry,
+  AdminAccount,
+  Announcement,
+  Association,
+  BlogPost,
+  Executive,
+  GalleryItem,
+  InfoPage,
+  MsaEvent,
+  NewsComment,
+  PastQuestion,
+  SiteSettings,
+  Sponsor,
+} from "@/lib/types";
 
 export { isMongoConfigured as isContentStoreWritable };
 
-const COLLECTIONS = {
+const SLUG_COLLECTIONS = {
   announcements: "announcements",
   blogPosts: "blogPosts",
   events: "events",
+  associations: "associations",
 } as const;
 
-const COMMENTS = "newsComments";
+const ID_COLLECTIONS = {
+  executives: "executives",
+  galleryItems: "galleryItems",
+  sponsors: "sponsors",
+  pastQuestions: "pastQuestions",
+  adminAccounts: "adminAccounts",
+} as const;
 
-type CollectionName = (typeof COLLECTIONS)[keyof typeof COLLECTIONS];
+const SETTINGS = "settings";
+const PAGES = "infoPages";
+const COMMENTS = "newsComments";
+const ACTIVITY = "activity";
+const SETTINGS_ID = "site";
+
+type SlugCollection = (typeof SLUG_COLLECTIONS)[keyof typeof SLUG_COLLECTIONS];
 
 let ready: Promise<void> | null = null;
 
@@ -35,27 +62,7 @@ async function ensureReady() {
   await ready;
 }
 
-async function prepareStore() {
-  const db = await getDb();
-  await Promise.all(
-    Object.values(COLLECTIONS).map(async (name) => {
-      const col = db.collection(name);
-      await col.createIndexes([
-        { key: { id: 1 }, unique: true },
-        { key: { slug: 1 }, unique: true },
-      ]);
-    }),
-  );
-  await seedIfEmpty(COLLECTIONS.announcements, source.announcements);
-  await seedIfEmpty(COLLECTIONS.blogPosts, source.blogPosts);
-  await seedIfEmpty(COLLECTIONS.events, source.events);
-  await db.collection(COMMENTS).createIndexes([
-    { key: { id: 1 }, unique: true },
-    { key: { slug: 1, createdAt: 1 } },
-  ]);
-}
-
-async function seedIfEmpty(name: CollectionName, items: object[]) {
+async function seedIfEmpty(name: string, items: object[]) {
   const col = (await getDb()).collection(name);
   if ((await col.estimatedDocumentCount()) > 0 || items.length === 0) return;
   try {
@@ -66,38 +73,82 @@ async function seedIfEmpty(name: CollectionName, items: object[]) {
   }
 }
 
-async function listAll<T>(name: CollectionName, fallback: T[]): Promise<T[]> {
+async function prepareStore() {
+  const db = await getDb();
+
+  await Promise.all(
+    Object.values(SLUG_COLLECTIONS).map(async (name) => {
+      await db.collection(name).createIndexes([
+        { key: { id: 1 }, unique: true },
+        { key: { slug: 1 }, unique: true },
+      ]);
+    }),
+  );
+  await Promise.all(
+    Object.values(ID_COLLECTIONS).map(async (name) => {
+      const keys = [{ key: { id: 1 }, unique: true as const }];
+      if (name === ID_COLLECTIONS.adminAccounts) keys.push({ key: { email: 1 }, unique: true });
+      await db.collection(name).createIndexes(keys);
+    }),
+  );
+  await db.collection(PAGES).createIndexes([{ key: { slug: 1 }, unique: true }]);
+  await db.collection(SETTINGS).createIndexes([{ key: { id: 1 }, unique: true }]);
+  await db.collection(COMMENTS).createIndexes([
+    { key: { id: 1 }, unique: true },
+    { key: { slug: 1, createdAt: 1 } },
+  ]);
+  await db.collection(ACTIVITY).createIndexes([{ key: { at: -1 } }, { key: { id: 1 }, unique: true }]);
+
+  await seedIfEmpty(SLUG_COLLECTIONS.announcements, source.announcements);
+  await seedIfEmpty(SLUG_COLLECTIONS.blogPosts, source.blogPosts);
+  await seedIfEmpty(SLUG_COLLECTIONS.events, source.events);
+  await seedIfEmpty(SLUG_COLLECTIONS.associations, source.associations);
+  await seedIfEmpty(ID_COLLECTIONS.executives, source.executives);
+  await seedIfEmpty(ID_COLLECTIONS.galleryItems, source.galleryItems);
+  await seedIfEmpty(ID_COLLECTIONS.sponsors, source.sponsors);
+  await seedIfEmpty(ID_COLLECTIONS.pastQuestions, source.pastQuestions);
+  await seedIfEmpty(PAGES, source.infoPages);
+
+  const settingsCol = db.collection(SETTINGS);
+  if ((await settingsCol.estimatedDocumentCount()) === 0) {
+    await settingsCol.insertOne({ id: SETTINGS_ID, ...source.settings });
+  }
+}
+
+async function listAll<T>(name: string, fallback: T[]): Promise<T[]> {
   if (!isMongoConfigured()) return fallback;
   await ensureReady();
   const docs = await (await getDb()).collection(name).find().toArray();
   return docs.map((doc) => asItem<T>(doc));
 }
 
-async function findById<T>(name: CollectionName, id: string): Promise<T | null> {
-  if (!isMongoConfigured()) return null;
+async function findById<T>(name: string, id: string, fallback: T[]): Promise<T | null> {
+  if (!isMongoConfigured()) return fallback.find((item) => (item as { id: string }).id === id) ?? null;
   await ensureReady();
   const doc = await (await getDb()).collection(name).findOne({ id });
   return doc ? asItem<T>(doc) : null;
 }
 
-async function upsert<T extends { id: string; slug: string }>(
-  name: CollectionName,
-  item: T,
-  label: string,
-) {
+async function upsertById<T extends { id: string }>(name: string, item: T) {
+  if (!isMongoConfigured()) {
+    throw new Error("Database is not connected. Set MONGODB_URI to save changes.");
+  }
+  await ensureReady();
+  await (await getDb()).collection(name).replaceOne({ id: item.id }, { ...item } as Document, { upsert: true });
+}
+
+async function upsertBySlug<T extends { id: string; slug: string }>(name: SlugCollection, item: T, label: string) {
   if (!isMongoConfigured()) {
     throw new Error("Database is not connected. Set MONGODB_URI to save changes.");
   }
   await ensureReady();
   const col = (await getDb()).collection(name);
   const clash = await col.findOne({ slug: item.slug, id: { $ne: item.id } });
-  if (clash) {
-    throw new Error(`That URL slug is already used by another ${label}.`);
-  }
+  if (clash) throw new Error(`That URL slug is already used by another ${label}.`);
   await col.replaceOne({ id: item.id }, { ...item } as Document, { upsert: true });
 }
 
-async function remove(name: CollectionName, id: string) {
+async function removeById(name: string, id: string) {
   if (!isMongoConfigured()) {
     throw new Error("Database is not connected. Set MONGODB_URI to save changes.");
   }
@@ -105,76 +156,234 @@ async function remove(name: CollectionName, id: string) {
   await (await getDb()).collection(name).deleteOne({ id });
 }
 
+export async function recordActivity(summary: string, entity: string) {
+  if (!isMongoConfigured()) return;
+  try {
+    await ensureReady();
+    await (await getDb()).collection(ACTIVITY).insertOne({
+      id: crypto.randomUUID(),
+      at: new Date().toISOString(),
+      summary,
+      entity,
+    });
+  } catch {
+    /* activity must not block a save */
+  }
+}
+
 export async function listAnnouncements() {
-  const items = await listAll<Announcement>(COLLECTIONS.announcements, source.announcements);
+  const items = await listAll<Announcement>(SLUG_COLLECTIONS.announcements, source.announcements);
   return [...items].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 }
 
 export async function listBlogPosts() {
-  const items = await listAll<BlogPost>(COLLECTIONS.blogPosts, source.blogPosts);
+  const items = await listAll<BlogPost>(SLUG_COLLECTIONS.blogPosts, source.blogPosts);
   return [...items].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 }
 
 export async function listEvents() {
-  const items = await listAll<MsaEvent>(COLLECTIONS.events, source.events);
+  const items = await listAll<MsaEvent>(SLUG_COLLECTIONS.events, source.events);
   return [...items].sort(
     (a, b) => (b.startsAt ?? "").localeCompare(a.startsAt ?? "") || b.updatedAt.localeCompare(a.updatedAt),
   );
 }
 
+export async function listExecutives() {
+  const items = await listAll<Executive>(ID_COLLECTIONS.executives, source.executives);
+  return [...items].sort((a, b) => a.order - b.order);
+}
+
+export async function listAssociations() {
+  return listAll<Association>(SLUG_COLLECTIONS.associations, source.associations);
+}
+
+export async function listGalleryItems() {
+  return listAll<GalleryItem>(ID_COLLECTIONS.galleryItems, source.galleryItems);
+}
+
+export async function listSponsors() {
+  return listAll<Sponsor>(ID_COLLECTIONS.sponsors, source.sponsors);
+}
+
+export async function listPastQuestions() {
+  const items = await listAll<PastQuestion>(ID_COLLECTIONS.pastQuestions, source.pastQuestions);
+  return [...items].sort((a, b) => a.level - b.level || a.courseCode.localeCompare(b.courseCode));
+}
+
+export async function listInfoPages() {
+  return listAll<InfoPage>(PAGES, source.infoPages);
+}
+
+export async function getSettingsRecord() {
+  const fallback = source.settings;
+  if (!isMongoConfigured()) return fallback;
+  await ensureReady();
+  const doc = await (await getDb()).collection(SETTINGS).findOne({ id: SETTINGS_ID });
+  if (!doc) return fallback;
+  const item = asItem<SiteSettings & { id?: string }>(doc);
+  delete item.id;
+  return {
+    ...fallback,
+    ...item,
+    contact: { ...fallback.contact, ...item.contact },
+    socials: item.socials?.length ? item.socials : fallback.socials,
+  };
+}
+
+export async function listAdminAccounts() {
+  const items = await listAll<AdminAccount>(ID_COLLECTIONS.adminAccounts, source.adminAccounts);
+  return [...items].sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export async function listActivity(limit = 50) {
+  if (!isMongoConfigured()) return source.activity.slice(0, limit);
+  await ensureReady();
+  const docs = await (await getDb()).collection(ACTIVITY).find().sort({ at: -1 }).limit(limit).toArray();
+  return docs.map((doc) => asItem<ActivityEntry>(doc));
+}
+
 export async function getAnnouncementById(id: string) {
-  if (!isMongoConfigured()) {
-    return source.announcements.find((item) => item.id === id) ?? null;
-  }
-  return findById<Announcement>(COLLECTIONS.announcements, id);
+  return findById<Announcement>(SLUG_COLLECTIONS.announcements, id, source.announcements);
 }
 
 export async function getBlogPostById(id: string) {
-  if (!isMongoConfigured()) {
-    return source.blogPosts.find((item) => item.id === id) ?? null;
-  }
-  return findById<BlogPost>(COLLECTIONS.blogPosts, id);
+  return findById<BlogPost>(SLUG_COLLECTIONS.blogPosts, id, source.blogPosts);
 }
 
 export async function getEventById(id: string) {
-  if (!isMongoConfigured()) {
-    return source.events.find((item) => item.id === id) ?? null;
-  }
-  return findById<MsaEvent>(COLLECTIONS.events, id);
+  return findById<MsaEvent>(SLUG_COLLECTIONS.events, id, source.events);
+}
+
+export async function getExecutiveById(id: string) {
+  return findById<Executive>(ID_COLLECTIONS.executives, id, source.executives);
+}
+
+export async function getAssociationById(id: string) {
+  return findById<Association>(SLUG_COLLECTIONS.associations, id, source.associations);
+}
+
+export async function getGalleryItemById(id: string) {
+  return findById<GalleryItem>(ID_COLLECTIONS.galleryItems, id, source.galleryItems);
+}
+
+export async function getSponsorById(id: string) {
+  return findById<Sponsor>(ID_COLLECTIONS.sponsors, id, source.sponsors);
+}
+
+export async function getPastQuestionById(id: string) {
+  return findById<PastQuestion>(ID_COLLECTIONS.pastQuestions, id, source.pastQuestions);
+}
+
+export async function getAdminAccountById(id: string) {
+  return findById<AdminAccount>(ID_COLLECTIONS.adminAccounts, id, source.adminAccounts);
+}
+
+export async function getInfoPageBySlug(slug: string) {
+  const pages = await listInfoPages();
+  return pages.find((page) => page.slug === slug) ?? null;
 }
 
 export async function upsertAnnouncement(item: Announcement) {
-  await upsert(COLLECTIONS.announcements, item, "announcement");
+  await upsertBySlug(SLUG_COLLECTIONS.announcements, item, "announcement");
 }
 
 export async function upsertBlogPost(item: BlogPost) {
-  await upsert(COLLECTIONS.blogPosts, item, "blog post");
+  await upsertBySlug(SLUG_COLLECTIONS.blogPosts, item, "blog post");
 }
 
 export async function upsertEvent(item: MsaEvent) {
-  await upsert(COLLECTIONS.events, item, "event");
+  await upsertBySlug(SLUG_COLLECTIONS.events, item, "event");
+}
+
+export async function upsertExecutive(item: Executive) {
+  await upsertById(ID_COLLECTIONS.executives, item);
+}
+
+export async function upsertAssociation(item: Association) {
+  await upsertBySlug(SLUG_COLLECTIONS.associations, item, "association");
+}
+
+export async function upsertGalleryItem(item: GalleryItem) {
+  await upsertById(ID_COLLECTIONS.galleryItems, item);
+}
+
+export async function upsertSponsor(item: Sponsor) {
+  await upsertById(ID_COLLECTIONS.sponsors, item);
+}
+
+export async function upsertPastQuestion(item: PastQuestion) {
+  await upsertById(ID_COLLECTIONS.pastQuestions, item);
+}
+
+export async function upsertAdminAccount(item: AdminAccount) {
+  if (!isMongoConfigured()) {
+    throw new Error("Database is not connected. Set MONGODB_URI to save changes.");
+  }
+  await ensureReady();
+  const col = (await getDb()).collection(ID_COLLECTIONS.adminAccounts);
+  const clash = await col.findOne({ email: item.email.toLowerCase(), id: { $ne: item.id } });
+  if (clash) throw new Error("That email is already used by another administrator.");
+  await col.replaceOne({ id: item.id }, { ...item, email: item.email.toLowerCase() } as Document, { upsert: true });
+}
+
+export async function upsertInfoPage(item: InfoPage) {
+  if (!isMongoConfigured()) {
+    throw new Error("Database is not connected. Set MONGODB_URI to save changes.");
+  }
+  await ensureReady();
+  await (await getDb()).collection(PAGES).replaceOne({ slug: item.slug }, { ...item } as Document, { upsert: true });
+}
+
+export async function upsertSettings(item: SiteSettings) {
+  if (!isMongoConfigured()) {
+    throw new Error("Database is not connected. Set MONGODB_URI to save changes.");
+  }
+  await ensureReady();
+  await (await getDb())
+    .collection(SETTINGS)
+    .replaceOne({ id: SETTINGS_ID }, { id: SETTINGS_ID, ...item } as Document, { upsert: true });
 }
 
 export async function deleteAnnouncementById(id: string) {
-  await remove(COLLECTIONS.announcements, id);
+  await removeById(SLUG_COLLECTIONS.announcements, id);
 }
 
 export async function deleteBlogPostById(id: string) {
-  await remove(COLLECTIONS.blogPosts, id);
+  await removeById(SLUG_COLLECTIONS.blogPosts, id);
 }
 
 export async function deleteEventById(id: string) {
-  await remove(COLLECTIONS.events, id);
+  await removeById(SLUG_COLLECTIONS.events, id);
+}
+
+export async function deleteExecutiveById(id: string) {
+  await removeById(ID_COLLECTIONS.executives, id);
+}
+
+export async function deleteAssociationById(id: string) {
+  await removeById(SLUG_COLLECTIONS.associations, id);
+}
+
+export async function deleteGalleryItemById(id: string) {
+  await removeById(ID_COLLECTIONS.galleryItems, id);
+}
+
+export async function deleteSponsorById(id: string) {
+  await removeById(ID_COLLECTIONS.sponsors, id);
+}
+
+export async function deletePastQuestionById(id: string) {
+  await removeById(ID_COLLECTIONS.pastQuestions, id);
+}
+
+export async function deleteAdminAccountById(id: string) {
+  await removeById(ID_COLLECTIONS.adminAccounts, id);
 }
 
 export async function listNewsComments(slug: string) {
   if (!isMongoConfigured()) return [];
   await ensureReady();
-  const docs = await (await getDb())
-    .collection(COMMENTS)
-    .find({ slug })
-    .sort({ createdAt: 1 })
-    .toArray();
+  const docs = await (await getDb()).collection(COMMENTS).find({ slug }).sort({ createdAt: 1 }).toArray();
   return docs.map((doc) => asItem<NewsComment>(doc));
 }
 

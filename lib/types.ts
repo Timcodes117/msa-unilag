@@ -75,6 +75,7 @@ export type Association = {
   website?: string;
 };
 
+export type GalleryKind = "image" | "video";
 export type GallerySource = { type: "upload"; src: string } | { type: "drive"; url: string };
 
 export type GalleryItem = {
@@ -82,6 +83,7 @@ export type GalleryItem = {
   title: string;
   album?: string;
   takenAt?: string;
+  kind?: GalleryKind;
   source: GallerySource | null;
   status: Status;
 };
@@ -119,4 +121,30 @@ export type InfoPage = {
 
 export type SiteSettings = {
   currentSession: string;
+  contact: {
+    email: string | null;
+    phone: string | null;
+    tel: string | null;
+    address: string | null;
+  };
+  socials: { label: string; href: string }[];
+};
+
+export type AdminRole = "super" | "content" | "academic";
+
+export type AdminAccount = {
+  id: string;
+  name: string;
+  email: string;
+  role: AdminRole;
+  status: "active" | "deactivated";
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type ActivityEntry = {
+  id: string;
+  at: string;
+  summary: string;
+  entity: string;
 };

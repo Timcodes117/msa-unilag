@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { toAdminHref } from "@/lib/urls";
 
 export function EditorCard({ children }: { children: ReactNode }) {
   return (
@@ -40,7 +41,7 @@ export function EditorHeader({
 }) {
   return (
     <header className="rounded-[28px] bg-white px-6 py-5 shadow-[0_8px_40px_-12px_rgba(15,23,42,0.08)]">
-      <Link href={backHref} className="text-xs font-medium text-slate-500 hover:text-slate-900">
+      <Link href={toAdminHref(backHref)} className="text-xs font-medium text-slate-500 hover:text-slate-900">
         ← {backLabel}
       </Link>
       <div className="mt-3 flex flex-wrap items-end justify-between gap-3">

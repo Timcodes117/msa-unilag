@@ -2,6 +2,15 @@
 
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
+import {
+  fail,
+  intentOf,
+  newId,
+  stamp,
+  statusOf,
+  text,
+  type ContentActionState,
+} from "@/app/admin/form-helpers";
 import { requireAdmin } from "@/lib/auth";
 import { fromDatetimeLocal } from "@/lib/datetime";
 import {
@@ -11,54 +20,22 @@ import {
   getAnnouncementById,
   getBlogPostById,
   getEventById,
+  recordActivity,
   upsertAnnouncement,
   upsertBlogPost,
   upsertEvent,
 } from "@/lib/data/store";
 import { slugify } from "@/lib/slug";
-import type { Announcement, BlogPost, MsaEvent, Status } from "@/lib/types";
+import { toAdminHref } from "@/lib/urls";
+import type { Announcement, BlogPost, MsaEvent } from "@/lib/types";
 
-export type ContentActionState = { error: string | null };
+export type { ContentActionState };
 
-type Intent = "draft" | "publish" | "unpublish";
-
-function text(form: FormData, name: string) {
-  return String(form.get(name) ?? "").trim();
-}
-
-function intentOf(form: FormData): Intent {
-  const value = text(form, "intent");
-  if (value === "publish" || value === "unpublish" || value === "draft") return value;
-  return "draft";
-}
-
-function statusOf(intent: Intent): Status {
-  return intent === "publish" ? "published" : "draft";
-}
-
-function newId() {
-  return crypto.randomUUID();
-}
-
-function stamp(existing?: { createdAt: string }) {
-  const now = new Date().toISOString();
-  return {
-    createdAt: existing?.createdAt ?? now,
-    updatedAt: now,
-  };
-}
-
-function publishedAt(form: FormData, intent: Intent, fallback?: string) {
-  return fromDatetimeLocal(text(form, "publishedAt")) ?? (intent === "publish" ? new Date().toISOString() : fallback) ?? new Date().toISOString();
-}
-
-function isNextControlFlow(error: unknown) {
-  return Boolean(
-    error &&
-      typeof error === "object" &&
-      "digest" in error &&
-      typeof error.digest === "string" &&
-      error.digest.startsWith("NEXT_"),
+function publishedAt(form: FormData, intent: ReturnType<typeof intentOf>, fallback?: string) {
+  return (
+    fromDatetimeLocal(text(form, "publishedAt")) ??
+    (intent === "publish" ? new Date().toISOString() : fallback) ??
+    new Date().toISOString()
   );
 }
 
@@ -85,14 +62,14 @@ function requireTitle(title: string) {
   if (!title) throw new Error("Add a title before saving.");
 }
 
-function requirePublishedFields(intent: Intent, fields: Record<string, string>) {
+function requirePublishedFields(intent: ReturnType<typeof intentOf>, fields: Record<string, string>) {
   if (intent !== "publish") return;
   for (const [label, value] of Object.entries(fields)) {
     if (!value) throw new Error(`Add ${label} before publishing.`);
   }
 }
 
-function slugFrom(form: FormData, title: string) {
+function itemSlug(form: FormData, title: string) {
   return slugify(text(form, "slug") || title);
 }
 
@@ -113,7 +90,7 @@ export async function saveAnnouncement(
 
     const item: Announcement = {
       id,
-      slug: slugFrom(formData, title),
+      slug: itemSlug(formData, title),
       status: statusOf(intent),
       title,
       summary,
@@ -126,11 +103,11 @@ export async function saveAnnouncement(
     };
 
     await upsertAnnouncement(item);
+    await recordActivity(`${intent === "publish" ? "Published" : "Saved"} news: ${item.title}`, "news");
     updateTag("announcements");
-    redirect(`/admin/news/${item.id}?saved=1`);
+    redirect(toAdminHref(`/admin/news/${item.id}?saved=1`));
   } catch (error) {
-    if (isNextControlFlow(error)) throw error;
-    return { error: error instanceof Error ? error.message : "Could not save this announcement." };
+    return fail(error, "Could not save this announcement.");
   }
 }
 
@@ -152,26 +129,25 @@ export async function saveBlogPost(
       throw new Error("Add an excerpt, author and body before publishing.");
     }
 
-    const coverImage = text(formData, "imageSrc") || undefined;
     const item: BlogPost = {
       id,
-      slug: slugFrom(formData, title),
+      slug: itemSlug(formData, title),
       status: statusOf(intent),
       title,
       excerpt,
       body,
       author,
-      coverImage,
+      coverImage: text(formData, "imageSrc") || undefined,
       publishedAt: publishedAt(formData, intent, existing?.publishedAt),
       ...stamp(existing ?? undefined),
     };
 
     await upsertBlogPost(item);
+    await recordActivity(`${intent === "publish" ? "Published" : "Saved"} blog: ${item.title}`, "blog");
     updateTag("blog");
-    redirect(`/admin/blog/${item.id}?saved=1`);
+    redirect(toAdminHref(`/admin/blog/${item.id}?saved=1`));
   } catch (error) {
-    if (isNextControlFlow(error)) throw error;
-    return { error: error instanceof Error ? error.message : "Could not save this post." };
+    return fail(error, "Could not save this post.");
   }
 }
 
@@ -194,7 +170,7 @@ export async function saveEvent(
 
     const item: MsaEvent = {
       id,
-      slug: slugFrom(formData, title),
+      slug: itemSlug(formData, title),
       status: statusOf(intent),
       title,
       summary,
@@ -207,31 +183,34 @@ export async function saveEvent(
     };
 
     await upsertEvent(item);
+    await recordActivity(`${intent === "publish" ? "Published" : "Saved"} event: ${item.title}`, "events");
     updateTag("events");
-    redirect(`/admin/events/${item.id}?saved=1`);
+    redirect(toAdminHref(`/admin/events/${item.id}?saved=1`));
   } catch (error) {
-    if (isNextControlFlow(error)) throw error;
-    return { error: error instanceof Error ? error.message : "Could not save this event." };
+    return fail(error, "Could not save this event.");
   }
 }
 
 export async function deleteAnnouncement(id: string) {
   await requireAdmin();
   await deleteAnnouncementById(id);
+  await recordActivity("Deleted a news item", "news");
   updateTag("announcements");
-  redirect("/admin/news");
+  redirect(toAdminHref("/admin/news"));
 }
 
 export async function deleteBlogPost(id: string) {
   await requireAdmin();
   await deleteBlogPostById(id);
+  await recordActivity("Deleted a blog post", "blog");
   updateTag("blog");
-  redirect("/admin/blog");
+  redirect(toAdminHref("/admin/blog"));
 }
 
 export async function deleteEvent(id: string) {
   await requireAdmin();
   await deleteEventById(id);
+  await recordActivity("Deleted an event", "events");
   updateTag("events");
-  redirect("/admin/events");
+  redirect(toAdminHref("/admin/events"));
 }

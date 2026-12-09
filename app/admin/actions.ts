@@ -4,6 +4,8 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { checkAdminPassword, createSessionToken, isAuthConfigured } from "@/lib/auth";
 import { SESSION_COOKIE, SESSION_MAX_AGE_SECONDS } from "@/lib/session-cookie";
+import { hostsConfigured } from "@/lib/hosts";
+import { adminHomeHref, adminLoginHref } from "@/lib/urls";
 
 export type LoginState = { error: string | null };
 
@@ -19,15 +21,15 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
 
   (await cookies()).set(SESSION_COOKIE, createSessionToken(SESSION_MAX_AGE_SECONDS), {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: process.env.NODE_ENV === "production" || hostsConfigured(),
     sameSite: "lax",
     path: "/",
     maxAge: SESSION_MAX_AGE_SECONDS,
   });
-  redirect("/admin");
+  redirect(adminHomeHref());
 }
 
 export async function logout() {
   (await cookies()).delete(SESSION_COOKIE);
-  redirect("/admin/login");
+  redirect(adminLoginHref());
 }

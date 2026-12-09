@@ -10,6 +10,7 @@ import { EditorActions } from "./editor-actions";
 import { EditorCard, Field } from "./editor-field";
 import { ImageField } from "./image-field";
 import { LinksField } from "./links-field";
+import { toAdminHref, toPublicHref } from "@/lib/urls";
 import { TitleSlugFields } from "./slug-field";
 
 const initial: ContentActionState = { error: null };
@@ -55,7 +56,8 @@ export function AnnouncementForm({ item }: { item?: Announcement }) {
           <EditorActions
             pending={pending}
             status={item?.status}
-            viewHref={item ? `/news/${item.slug}` : undefined}
+            previewHref={item ? toAdminHref(`/admin/news/${item.id}/preview`) : undefined}
+            viewHref={item ? toPublicHref(`/news/${item.slug}`) : undefined}
             error={state.error}
           />
         </EditorCard>

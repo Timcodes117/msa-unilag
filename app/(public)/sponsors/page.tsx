@@ -4,13 +4,13 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/placeholder";
-import { getSponsors } from "@/lib/data/public";
-import { site } from "@/lib/site";
+import { getSettings, getSponsors } from "@/lib/data/public";
 
 export const metadata: Metadata = { title: "Sponsors" };
 
 export default async function SponsorsPage() {
-  const sponsors = await getSponsors();
+  const [sponsors, settings] = await Promise.all([getSponsors(), getSettings()]);
+  const email = settings.contact.email;
 
   return (
     <>
@@ -58,11 +58,11 @@ export default async function SponsorsPage() {
             venues, prizes, professional speakers or a named programme.
           </p>
           <p className="mt-5 text-[15px] leading-relaxed text-muted-foreground">
-            Write to {site.contact.email} with your organisation, what you can offer, and which
+            Write to {email} with your organisation, what you can offer, and which
             session activities you want to support. The public relations desk will reply with the
             current partnership note.
           </p>
-          <a href={`mailto:${site.contact.email}`} className={buttonClasses("secondary", "mt-8")}>
+          <a href={email ? `mailto:${email}` : "/about#contact"} className={buttonClasses("secondary", "mt-8")}>
             Email MSA
           </a>
         </Card>

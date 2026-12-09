@@ -1,4 +1,6 @@
 import type {
+  ActivityEntry,
+  AdminAccount,
   Announcement,
   Association,
   BlogPost,
@@ -10,6 +12,7 @@ import type {
   SiteSettings,
   Sponsor,
 } from "./types";
+import { site } from "./site";
 
 /*
  * Working content for the public site until MSA supplies a final copy deck.
@@ -20,7 +23,12 @@ const stamp = { createdAt: "2026-10-01T09:00:00.000Z", updatedAt: "2026-10-01T09
 
 export const settings: SiteSettings = {
   currentSession: "2026/2027",
+  contact: { ...site.contact },
+  socials: [...site.socials],
 };
+
+export const adminAccounts: AdminAccount[] = [];
+export const activity: ActivityEntry[] = [];
 
 export const announcements: Announcement[] = [
   {
@@ -384,7 +392,13 @@ export const executives: Executive[] = [
     admissionSession: "2022/2023",
     entryLevel: 100,
     levelOverride: 400,
-    bio: "Popularly known as Gado. Served as class governor in his first two years and as Assistant General Secretary of MSA in his third year. Passionate about leadership and committed to creating meaningful opportunities for the student community.",
+    bio: `Gado, as he is popularly known, is a 400-level student of Actuarial Science. He served as Class Governor during his first two years and later as Assistant General Secretary of the Management Students’ Association (MSA) in his third year.
+
+Throughout his academic journey, he has received several awards in recognition of his contributions to leadership, including MSA Governor of the Year (twice) and Assistant General Secretary of the Year, alongside other recognitions in different fields.
+
+Beyond academics, Gado has actively participated in extracurricular activities, particularly sports, where he pioneered the organisation of the first-ever MSA Sophomore Cup.
+
+He is passionate about leadership, student development, and creating meaningful opportunities that positively impact the student community.`,
     photo: "/excos/AU2A1225.JPG",
   },
   {

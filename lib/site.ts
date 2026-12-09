@@ -4,7 +4,7 @@ export const site = {
   institution: "Faculty of Management Sciences, University of Lagos",
   description:
     "The official website of the Management Students Association (MSA) of the Faculty of Management Sciences, University of Lagos.",
-  url: "https://msaunilag.ng",
+  url: process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://msaunilag.ng",
   contact: {
     email: "msaunilag22@gmail.com" as string | null,
     phone: "07086886198" as string | null,
@@ -90,6 +90,9 @@ export const adminNav: NavLink[] = [
   { label: "Gallery", href: "/admin/gallery" },
   { label: "Sponsors", href: "/admin/sponsors" },
   { label: "Past Questions", href: "/admin/past-questions" },
+  { label: "Associations", href: "/admin/associations" },
   { label: "Pages", href: "/admin/pages" },
+  { label: "Users", href: "/admin/users" },
+  { label: "Activity", href: "/admin/activity" },
   { label: "Settings", href: "/admin/settings" },
 ];

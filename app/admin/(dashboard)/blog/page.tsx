@@ -1,33 +1,32 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AdminSearch } from "@/components/admin/admin-search";
 import { AdminPageHeader, AdminTable, NotConnectedNotice, StatusBadge } from "@/components/admin/admin-ui";
 import { getAdminContent } from "@/lib/data/admin";
-import { isContentStoreWritable } from "@/lib/data/store";
-import { formatDate } from "@/lib/utils";
+import { formatDate, matchesQuery } from "@/lib/utils";
+import { toAdminHref } from "@/lib/urls";
 
 export const metadata: Metadata = { title: "Blog" };
 
-export default async function AdminBlogPage() {
-  const { blogPosts } = await getAdminContent();
-  const writable = isContentStoreWritable();
+export default async function AdminBlogPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const [{ blogPosts }, { q = "" }] = await Promise.all([getAdminContent(), searchParams]);
+  const rows = blogPosts.filter((row) => matchesQuery(q, row.title, row.author, row.excerpt));
 
   return (
     <>
-      <AdminPageHeader title="Blog" createLabel="New post" createHref={writable ? "/admin/blog/new" : undefined} />
+      <AdminPageHeader title="Blog" createLabel="New post" createHref="/admin/blog/new" />
       <NotConnectedNotice />
+      <AdminSearch placeholder="Search posts" />
       <AdminTable
-        rows={blogPosts}
+        rows={rows}
         columns={[
           {
             header: "Title",
-            cell: (row) =>
-              writable ? (
-                <Link href={`/admin/blog/${row.id}`} className="font-medium text-slate-900 hover:underline">
-                  {row.title}
-                </Link>
-              ) : (
-                <span className="font-medium">{row.title}</span>
-              ),
+            cell: (row) => (
+              <Link href={toAdminHref(`/admin/blog/${row.id}`)} className="font-medium text-slate-900 hover:underline">
+                {row.title}
+              </Link>
+            ),
           },
           { header: "Author", cell: (row) => row.author },
           { header: "Date", cell: (row) => formatDate(row.publishedAt) },

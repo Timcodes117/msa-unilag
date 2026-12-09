@@ -41,7 +41,15 @@ export function ExecProfileCard({
         </h2>
         {meta ? <p className="mt-2 text-sm text-white/65">{meta}</p> : null}
         {executive.bio ? (
-          <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-white/75">{executive.bio}</p>
+          <div className="mt-4 max-w-2xl space-y-3 text-[15px] leading-relaxed text-white/75">
+            {executive.bio
+              .split(/\n\s*\n/)
+              .map((paragraph) => paragraph.trim())
+              .filter(Boolean)
+              .map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+          </div>
         ) : null}
       </div>
     </article>

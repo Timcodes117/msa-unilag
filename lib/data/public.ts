@@ -1,14 +1,20 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import * as source from "@/lib/placeholders";
-import { countNewsCommentsBySlug, listAnnouncements, listBlogPosts, listEvents, listNewsComments } from "@/lib/data/store";
+import {
+  countNewsCommentsBySlug,
+  getSettingsRecord,
+  listAnnouncements,
+  listAssociations,
+  listBlogPosts,
+  listEvents,
+  listExecutives,
+  listGalleryItems,
+  listInfoPages,
+  listNewsComments,
+  listPastQuestions,
+  listSponsors,
+} from "@/lib/data/store";
 import type { Status } from "@/lib/types";
-
-/*
- * Public data access. Every page reads content through these functions, and only
- * published content leaves this module. News, blog and events come from Mongo
- * when MONGODB_URI is set; everything else still uses placeholders.
- */
 
 const isPublished = <T extends { status: Status }>(item: T) => item.status === "published";
 const newestFirst = (a: { publishedAt: string }, b: { publishedAt: string }) =>
@@ -17,7 +23,7 @@ const newestFirst = (a: { publishedAt: string }, b: { publishedAt: string }) =>
 export async function getSettings() {
   "use cache";
   cacheTag("settings");
-  return source.settings;
+  return getSettingsRecord();
 }
 
 export async function getAnnouncements() {
@@ -84,31 +90,31 @@ export async function getEvent(slug: string) {
 export async function getExecutives() {
   "use cache";
   cacheTag("leadership");
-  return [...source.executives].sort((a, b) => a.order - b.order);
+  return listExecutives();
 }
 
 export async function getAssociations() {
   "use cache";
   cacheTag("associations");
-  return source.associations;
+  return listAssociations();
 }
 
 export async function getGalleryItems() {
   "use cache";
   cacheTag("gallery");
-  return source.galleryItems.filter(isPublished);
+  return (await listGalleryItems()).filter(isPublished);
 }
 
 export async function getSponsors() {
   "use cache";
   cacheTag("sponsors");
-  return source.sponsors.filter(isPublished);
+  return (await listSponsors()).filter(isPublished);
 }
 
 export async function getPastQuestions() {
   "use cache";
   cacheTag("past-questions");
-  return source.pastQuestions
+  return (await listPastQuestions())
     .filter(isPublished)
     .sort((a, b) => a.level - b.level || a.courseCode.localeCompare(b.courseCode));
 }
@@ -116,5 +122,5 @@ export async function getPastQuestions() {
 export async function getInfoPage(slug: "about" | "constitution") {
   "use cache";
   cacheTag(`page:${slug}`);
-  return source.infoPages.find((page) => page.slug === slug) ?? null;
+  return (await listInfoPages()).find((page) => page.slug === slug) ?? null;
 }

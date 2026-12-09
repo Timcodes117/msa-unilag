@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import type { Status } from "@/lib/types";
+import { toAdminHref } from "@/lib/urls";
 
 export function AdminPageHeader({
   title,
@@ -22,7 +23,7 @@ export function AdminPageHeader({
       </div>
       {createLabel &&
         (createHref ? (
-          <ButtonLink href={createHref} className="rounded-full bg-slate-900 text-white">
+          <ButtonLink href={toAdminHref(createHref)} className="rounded-full bg-slate-900 text-white">
             {createLabel}
           </ButtonLink>
         ) : (
@@ -91,8 +92,8 @@ export function NotConnectedNotice() {
   return (
     <p className="rounded-[28px] bg-white px-6 py-4 text-sm text-slate-600 shadow-[0_8px_40px_-12px_rgba(15,23,42,0.08)]">
       {process.env.MONGODB_URI?.trim()
-        ? "Database is connected. News, blog and events can be edited here. Other sections still need editing screens."
-        : "Showing placeholder data. Add MONGODB_URI to .env.local, then restart the dev server."}
+        ? "Database is connected. Editors save to Atlas. File hosting still uses the current upload route until R2 is wired."
+        : "Screens are ready. Saving needs MONGODB_URI. Until then the public site still uses placeholder content."}
     </p>
   );
 }

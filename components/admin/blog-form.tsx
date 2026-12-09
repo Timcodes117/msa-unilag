@@ -9,6 +9,7 @@ import { DeleteContentButton } from "./delete-content-button";
 import { EditorActions } from "./editor-actions";
 import { EditorCard, Field } from "./editor-field";
 import { ImageField } from "./image-field";
+import { toAdminHref, toPublicHref } from "@/lib/urls";
 import { TitleSlugFields } from "./slug-field";
 
 const initial: ContentActionState = { error: null };
@@ -47,7 +48,8 @@ export function BlogForm({ item }: { item?: BlogPost }) {
           <EditorActions
             pending={pending}
             status={item?.status}
-            viewHref={item ? `/blog/${item.slug}` : undefined}
+            previewHref={item ? toAdminHref(`/admin/blog/${item.id}/preview`) : undefined}
+            viewHref={item ? toPublicHref(`/blog/${item.slug}`) : undefined}
             error={state.error}
           />
         </EditorCard>

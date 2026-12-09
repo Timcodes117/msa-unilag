@@ -1,37 +1,36 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AdminSearch } from "@/components/admin/admin-search";
 import { AdminPageHeader, AdminTable, NotConnectedNotice, StatusBadge } from "@/components/admin/admin-ui";
 import { getAdminContent } from "@/lib/data/admin";
-import { isContentStoreWritable } from "@/lib/data/store";
-import { formatDate } from "@/lib/utils";
+import { formatDate, matchesQuery } from "@/lib/utils";
+import { toAdminHref } from "@/lib/urls";
 
 export const metadata: Metadata = { title: "News" };
 
-export default async function AdminNewsPage() {
-  const { announcements } = await getAdminContent();
-  const writable = isContentStoreWritable();
+export default async function AdminNewsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const [{ announcements }, { q = "" }] = await Promise.all([getAdminContent(), searchParams]);
+  const rows = announcements.filter((row) => matchesQuery(q, row.title, row.summary, row.slug));
 
   return (
     <>
       <AdminPageHeader
         title="News & Announcements"
         createLabel="New announcement"
-        createHref={writable ? "/admin/news/new" : undefined}
+        createHref="/admin/news/new"
       />
       <NotConnectedNotice />
+      <AdminSearch placeholder="Search notices" />
       <AdminTable
-        rows={announcements}
+        rows={rows}
         columns={[
           {
             header: "Title",
-            cell: (row) =>
-              writable ? (
-                <Link href={`/admin/news/${row.id}`} className="font-medium text-slate-900 hover:underline">
-                  {row.title}
-                </Link>
-              ) : (
-                <span className="font-medium">{row.title}</span>
-              ),
+            cell: (row) => (
+              <Link href={toAdminHref(`/admin/news/${row.id}`)} className="font-medium text-slate-900 hover:underline">
+                {row.title}
+              </Link>
+            ),
           },
           { header: "Date", cell: (row) => formatDate(row.publishedAt) },
           { header: "Pinned", cell: (row) => (row.pinned ? "Yes" : "") },

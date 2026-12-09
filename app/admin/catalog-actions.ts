@@ -1,0 +1,382 @@
+"use server";
+
+import { updateTag } from "next/cache";
+import { redirect } from "next/navigation";
+import {
+  fail,
+  intentOf,
+  newId,
+  numberFrom,
+  stamp,
+  statusOf,
+  telFromPhone,
+  text,
+  type ContentActionState,
+} from "@/app/admin/form-helpers";
+import { requireAdmin } from "@/lib/auth";
+import {
+  deleteAdminAccountById,
+  deleteAssociationById,
+  deleteExecutiveById,
+  deleteGalleryItemById,
+  deletePastQuestionById,
+  deleteSponsorById,
+  getAdminAccountById,
+  getAssociationById,
+  getExecutiveById,
+  getGalleryItemById,
+  getInfoPageBySlug,
+  getPastQuestionById,
+  getSettingsRecord,
+  getSponsorById,
+  recordActivity,
+  upsertAdminAccount,
+  upsertAssociation,
+  upsertExecutive,
+  upsertGalleryItem,
+  upsertInfoPage,
+  upsertPastQuestion,
+  upsertSettings,
+  upsertSponsor,
+} from "@/lib/data/store";
+import { slugify } from "@/lib/slug";
+import { toAdminHref } from "@/lib/urls";
+import type {
+  AdminAccount,
+  AdminRole,
+  Association,
+  Executive,
+  GalleryItem,
+  GalleryKind,
+  InfoPage,
+  PastQuestion,
+  SiteSettings,
+  Sponsor,
+  Status,
+} from "@/lib/types";
+
+export type { ContentActionState };
+
+function requireName(name: string, label: string) {
+  if (!name) throw new Error(`Add ${label} before saving.`);
+}
+
+export async function saveExecutive(
+  _prev: ContentActionState,
+  formData: FormData,
+): Promise<ContentActionState> {
+  await requireAdmin();
+  try {
+    const id = text(formData, "id") || newId();
+    const existing = text(formData, "id") ? await getExecutiveById(id) : null;
+    const name = text(formData, "name");
+    const position = text(formData, "position");
+    requireName(name, "a name");
+    requireName(position, "a position");
+
+    const item: Executive = {
+      id,
+      name,
+      position,
+      order: numberFrom(formData, "order") ?? existing?.order ?? 99,
+      department: text(formData, "department") || undefined,
+      admissionSession: text(formData, "admissionSession") || undefined,
+      entryLevel: numberFrom(formData, "entryLevel"),
+      levelOverride: numberFrom(formData, "levelOverride"),
+      bio: text(formData, "bio") || undefined,
+      photo: text(formData, "imageSrc") || undefined,
+      photoPosition: text(formData, "photoPosition") || undefined,
+    };
+
+    await upsertExecutive(item);
+    await recordActivity(`Saved executive: ${item.name}`, "leadership");
+    updateTag("leadership");
+    redirect(toAdminHref(`/admin/leadership/${item.id}?saved=1`));
+  } catch (error) {
+    return fail(error, "Could not save this executive.");
+  }
+}
+
+export async function deleteExecutive(id: string) {
+  await requireAdmin();
+  await deleteExecutiveById(id);
+  await recordActivity("Removed an executive", "leadership");
+  updateTag("leadership");
+  redirect(toAdminHref("/admin/leadership"));
+}
+
+export async function saveSettings(
+  _prev: ContentActionState,
+  formData: FormData,
+): Promise<ContentActionState> {
+  await requireAdmin();
+  try {
+    const currentSession = text(formData, "currentSession");
+    if (!/^\d{4}\/\d{4}$/.test(currentSession)) {
+      throw new Error("Use a session like 2026/2027.");
+    }
+    const existing = await getSettingsRecord();
+    const labels = form.getAll("socialLabel").map((value) => String(value).trim());
+    const hrefs = form.getAll("socialHref").map((value) => String(value).trim());
+    const socials = labels
+      .map((label, index) => ({ label, href: hrefs[index] ?? "" }))
+      .filter((row) => row.label && row.href);
+
+    const phone = text(formData, "phone") || null;
+    const item: SiteSettings = {
+      currentSession,
+      contact: {
+        email: text(formData, "email") || null,
+        phone,
+        tel: phone ? telFromPhone(phone) : null,
+        address: text(formData, "address") || null,
+      },
+      socials: socials.length ? socials : existing.socials,
+    };
+
+    await upsertSettings(item);
+    await recordActivity(`Updated session to ${item.currentSession}`, "settings");
+    updateTag("settings");
+    updateTag("leadership");
+    redirect(toAdminHref("/admin/settings?saved=1"));
+  } catch (error) {
+    return fail(error, "Could not save settings.");
+  }
+}
+
+export async function saveAssociation(
+  _prev: ContentActionState,
+  formData: FormData,
+): Promise<ContentActionState> {
+  await requireAdmin();
+  try {
+    const id = text(formData, "id") || newId();
+    const existing = text(formData, "id") ? await getAssociationById(id) : null;
+    const name = text(formData, "name");
+    requireName(name, "a name");
+    const summary = text(formData, "summary");
+    if (!summary) throw new Error("Add a short description.");
+
+    const item: Association = {
+      id,
+      slug: slugify(text(formData, "slug") || name) || existing?.slug || slugify(name),
+      name,
+      summary,
+      website: text(formData, "website") || undefined,
+      photo: text(formData, "imageSrc") || undefined,
+      photoPosition: text(formData, "photoPosition") || undefined,
+    };
+
+    await upsertAssociation(item);
+    await recordActivity(`Saved association: ${item.name}`, "associations");
+    updateTag("associations");
+    redirect(toAdminHref(`/admin/associations/${item.id}?saved=1`));
+  } catch (error) {
+    return fail(error, "Could not save this association.");
+  }
+}
+
+export async function deleteAssociation(id: string) {
+  await requireAdmin();
+  await deleteAssociationById(id);
+  await recordActivity("Removed an association", "associations");
+  updateTag("associations");
+  redirect(toAdminHref("/admin/associations"));
+}
+
+export async function saveInfoPage(
+  _prev: ContentActionState,
+  formData: FormData,
+): Promise<ContentActionState> {
+  await requireAdmin();
+  try {
+    const slug = text(formData, "slug");
+    if (slug !== "about" && slug !== "constitution") throw new Error("Unknown page.");
+    const existing = await getInfoPageBySlug(slug);
+    const title = text(formData, "title") || existing?.title || slug;
+    const item: InfoPage = {
+      slug,
+      title,
+      body: text(formData, "body") || null,
+      documentUrl: text(formData, "documentUrl") || undefined,
+      updatedAt: new Date().toISOString(),
+    };
+    await upsertInfoPage(item);
+    await recordActivity(`Updated ${item.title}`, "pages");
+    updateTag(`page:${slug}`);
+    redirect(toAdminHref(`/admin/pages/${slug}?saved=1`));
+  } catch (error) {
+    return fail(error, "Could not save this page.");
+  }
+}
+
+export async function saveGalleryItem(
+  _prev: ContentActionState,
+  formData: FormData,
+): Promise<ContentActionState> {
+  await requireAdmin();
+  try {
+    const intent = intentOf(formData);
+    const id = text(formData, "id") || newId();
+    const existing = text(formData, "id") ? await getGalleryItemById(id) : null;
+    const title = text(formData, "title");
+    requireName(title, "a title");
+    const kind = (text(formData, "kind") === "video" ? "video" : "image") as GalleryKind;
+    const sourceType = text(formData, "sourceType") === "drive" ? "drive" : "upload";
+    const url = text(formData, "mediaUrl") || text(formData, "imageSrc");
+    const status: Status = statusOf(intent);
+    if (intent === "publish" && !url) throw new Error("Add a file URL before publishing.");
+
+    const item: GalleryItem = {
+      id,
+      title,
+      album: text(formData, "album") || undefined,
+      kind,
+      source: url ? (sourceType === "drive" ? { type: "drive", url } : { type: "upload", src: url }) : existing?.source ?? null,
+      status,
+    };
+
+    await upsertGalleryItem(item);
+    await recordActivity(`${intent === "publish" ? "Published" : "Saved"} gallery item: ${item.title}`, "gallery");
+    updateTag("gallery");
+    redirect(toAdminHref(`/admin/gallery/${item.id}?saved=1`));
+  } catch (error) {
+    return fail(error, "Could not save this gallery item.");
+  }
+}
+
+export async function deleteGalleryItem(id: string) {
+  await requireAdmin();
+  await deleteGalleryItemById(id);
+  await recordActivity("Removed a gallery item", "gallery");
+  updateTag("gallery");
+  redirect(toAdminHref("/admin/gallery"));
+}
+
+export async function saveSponsor(
+  _prev: ContentActionState,
+  formData: FormData,
+): Promise<ContentActionState> {
+  await requireAdmin();
+  try {
+    const intent = intentOf(formData);
+    const id = text(formData, "id") || newId();
+    const existing = text(formData, "id") ? await getSponsorById(id) : null;
+    const name = text(formData, "name");
+    requireName(name, "a name");
+    const description = text(formData, "description");
+    if (intent === "publish" && !description) throw new Error("Add a description before publishing.");
+
+    const item: Sponsor = {
+      id,
+      name,
+      tier: text(formData, "tier") || undefined,
+      description,
+      website: text(formData, "website") || undefined,
+      logo: text(formData, "imageSrc") || existing?.logo,
+      status: statusOf(intent),
+    };
+
+    await upsertSponsor(item);
+    await recordActivity(`${intent === "publish" ? "Published" : "Saved"} sponsor: ${item.name}`, "sponsors");
+    updateTag("sponsors");
+    redirect(toAdminHref(`/admin/sponsors/${item.id}?saved=1`));
+  } catch (error) {
+    return fail(error, "Could not save this sponsor.");
+  }
+}
+
+export async function deleteSponsor(id: string) {
+  await requireAdmin();
+  await deleteSponsorById(id);
+  await recordActivity("Removed a sponsor", "sponsors");
+  updateTag("sponsors");
+  redirect(toAdminHref("/admin/sponsors"));
+}
+
+export async function savePastQuestion(
+  _prev: ContentActionState,
+  formData: FormData,
+): Promise<ContentActionState> {
+  await requireAdmin();
+  try {
+    const intent = intentOf(formData);
+    const id = text(formData, "id") || newId();
+    const existing = text(formData, "id") ? await getPastQuestionById(id) : null;
+    const courseCode = text(formData, "courseCode");
+    const courseTitle = text(formData, "courseTitle");
+    const session = text(formData, "session");
+    requireName(courseCode, "a course code");
+    requireName(courseTitle, "a course title");
+    requireName(session, "an examination session");
+    const semester = text(formData, "semester") === "Second" ? "Second" : "First";
+    const level = numberFrom(formData, "level") ?? existing?.level ?? 100;
+
+    const item: PastQuestion = {
+      id,
+      courseCode,
+      courseTitle,
+      level,
+      session,
+      semester,
+      fileUrl: text(formData, "fileUrl") || existing?.fileUrl,
+      access: text(formData, "access") === "restricted" ? "restricted" : "public",
+      status: statusOf(intent),
+    };
+
+    await upsertPastQuestion(item);
+    await recordActivity(`${intent === "publish" ? "Published" : "Saved"} past question: ${item.courseCode}`, "past-questions");
+    updateTag("past-questions");
+    redirect(toAdminHref(`/admin/past-questions/${item.id}?saved=1`));
+  } catch (error) {
+    return fail(error, "Could not save this past question.");
+  }
+}
+
+export async function deletePastQuestion(id: string) {
+  await requireAdmin();
+  await deletePastQuestionById(id);
+  await recordActivity("Removed a past question", "past-questions");
+  updateTag("past-questions");
+  redirect(toAdminHref("/admin/past-questions"));
+}
+
+export async function saveAdminAccount(
+  _prev: ContentActionState,
+  formData: FormData,
+): Promise<ContentActionState> {
+  await requireAdmin();
+  try {
+    const id = text(formData, "id") || newId();
+    const existing = text(formData, "id") ? await getAdminAccountById(id) : null;
+    const name = text(formData, "name");
+    const email = text(formData, "email").toLowerCase();
+    requireName(name, "a name");
+    if (!email.includes("@")) throw new Error("Add a valid email.");
+    const roleValue = text(formData, "role");
+    const role: AdminRole =
+      roleValue === "content" || roleValue === "academic" || roleValue === "super" ? roleValue : "content";
+
+    const item: AdminAccount = {
+      id,
+      name,
+      email,
+      role,
+      status: text(formData, "status") === "deactivated" ? "deactivated" : "active",
+      ...stamp(existing ?? undefined),
+    };
+
+    await upsertAdminAccount(item);
+    await recordActivity(`Saved administrator: ${item.name}`, "users");
+    redirect(toAdminHref(`/admin/users/${item.id}?saved=1`));
+  } catch (error) {
+    return fail(error, "Could not save this administrator.");
+  }
+}
+
+export async function deleteAdminAccount(id: string) {
+  await requireAdmin();
+  await deleteAdminAccountById(id);
+  await recordActivity("Removed an administrator account", "users");
+  redirect(toAdminHref("/admin/users"));
+}

@@ -2,6 +2,12 @@ export function cn(...classes: (string | false | null | undefined)[]) {
   return classes.filter(Boolean).join(" ");
 }
 
+export function matchesQuery(query: string, ...values: Array<string | number | undefined | null>) {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return true;
+  return values.some((value) => String(value ?? "").toLowerCase().includes(needle));
+}
+
 export const fieldClass =
   "h-11 w-full rounded-2xl border border-border bg-white px-4 text-sm text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-ink focus:ring-4 focus:ring-ink/5";
 

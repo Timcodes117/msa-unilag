@@ -1,11 +1,25 @@
 import type { NextConfig } from "next";
 
+function extraImageHosts() {
+  const hosts = new Set<string>(["images.unsplash.com", "res.cloudinary.com"]);
+  for (const raw of [process.env.R2_PUBLIC_BASE_URL, process.env.NEXT_PUBLIC_SITE_URL]) {
+    const value = raw?.trim();
+    if (!value) continue;
+    try {
+      hosts.add(new URL(value).hostname);
+    } catch {
+      /* ignore invalid env during local builds */
+    }
+  }
+  return [...hosts].map((hostname) => ({ protocol: "https" as const, hostname }));
+}
+
 const nextConfig: NextConfig = {
   images: {
     qualities: [75, 90],
     remotePatterns: [
-      { protocol: "https", hostname: "images.unsplash.com" },
-      { protocol: "https", hostname: "res.cloudinary.com" },
+      ...extraImageHosts(),
+      { protocol: "https", hostname: "*.r2.dev" },
     ],
   },
   experimental: {
