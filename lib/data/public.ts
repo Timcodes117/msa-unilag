@@ -14,6 +14,7 @@ import {
   listNewsComments,
   listPastQuestions,
   listSponsors,
+  listAcademicResources,
 } from "@/lib/data/store";
 import type { Status } from "@/lib/types";
 
@@ -133,6 +134,15 @@ export async function getSponsors() {
   "use cache";
   cacheTag("sponsors");
   return (await listSponsors()).filter(isPublished);
+}
+
+/** Published resources by level (0, every level, first), then in the order set in the admin. */
+export async function getAcademicResources() {
+  "use cache";
+  cacheTag("academic-resources");
+  return (await listAcademicResources())
+    .filter((item) => item.status === "published")
+    .sort((a, b) => a.level - b.level || a.order - b.order || a.title.localeCompare(b.title));
 }
 
 export async function getPastQuestions() {

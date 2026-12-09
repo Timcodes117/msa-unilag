@@ -74,7 +74,7 @@ export const mainNav: NavGroup[] = [
   {
     label: "Resources",
     children: [
-      { label: "Past Questions", href: "/past-questions", description: "Papers organised by level, course and session." },
+      { label: "Past Questions", href: "/past-questions", description: "Course materials by year, and past papers by level." },
       { label: "CGPA Calculator", href: "/cgpa-calculator", description: "Semester GPA and cumulative CGPA, free to use." },
     ],
   },
@@ -103,6 +103,7 @@ export const adminNavGroups: AdminNavGroup[] = [
       { label: "Associations", href: "/admin/associations" },
       { label: "Sponsors", href: "/admin/sponsors" },
       { label: "Past Questions", href: "/admin/past-questions" },
+      { label: "Academic Resources", href: "/admin/resources" },
     ],
   },
   {

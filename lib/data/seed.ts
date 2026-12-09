@@ -12,6 +12,7 @@ import type {
   PastQuestion,
   SiteSettings,
   Sponsor,
+  AcademicResource,
 } from "@/lib/types";
 import { site } from "@/lib/site";
 
@@ -461,6 +462,81 @@ export const sponsors: Sponsor[] = [
 ];
 
 export const pastQuestions: PastQuestion[] = [];
+
+/** The Academic Resources Drive shared from the VP's desk at the start of the session. */
+export const academicResources: AcademicResource[] = [
+  {
+    id: "resources-all",
+    title: "Academic Resources Drive",
+    level: 0,
+    url: "https://drive.google.com/drive/folders/1i1HrhOcMpivQyT4rSLlwyKGkll4NGE7r",
+    description: "Every level's folders in one place: course outlines, slides and other materials for both semesters.",
+    order: 0,
+    status: "published",
+  },
+  {
+    id: "resources-100",
+    title: "First & Second Semester",
+    level: 100,
+    url: "https://drive.google.com/drive/folders/1xEC57kJrA2y-jGAD8YkxgDk3kt0vZa-Y",
+    description: "Both semesters, compiled.",
+    order: 1,
+    status: "published",
+  },
+  {
+    id: "resources-200-first",
+    title: "First Semester",
+    level: 200,
+    semester: "First",
+    url: "https://drive.google.com/drive/folders/11bTMElEpV5v5EQFc8p1Es_l2J6pgpUYt",
+    order: 1,
+    status: "published",
+  },
+  {
+    id: "resources-200-second",
+    title: "Second Semester",
+    level: 200,
+    semester: "Second",
+    url: "https://drive.google.com/drive/folders/1gXqNxDPdhxnH-yt0Z5LLINgFugrSoKWP",
+    order: 2,
+    status: "published",
+  },
+  {
+    id: "resources-300-note",
+    title: "Coming with the new curriculum",
+    level: 300,
+    description:
+      "Year 3 is on a new curriculum, so there are no resources for this level yet. They will be added as the semester begins and the new curriculum takes effect.",
+    order: 1,
+    status: "published",
+  },
+  {
+    id: "resources-400-first",
+    title: "First Semester",
+    level: 400,
+    semester: "First",
+    url: "https://drive.google.com/drive/folders/1X2jRbOntWeUvYk-g900zHVukML2JxKZ4",
+    order: 1,
+    status: "published",
+  },
+  {
+    id: "resources-400-second",
+    title: "Second Semester",
+    level: 400,
+    semester: "Second",
+    url: "https://drive.google.com/drive/folders/1guI6AHobIJkGhQ4sbxCUKNdWg20jY7bo",
+    order: 2,
+    status: "published",
+  },
+  {
+    id: "resources-400-other",
+    title: "Other materials",
+    level: 400,
+    url: "https://drive.google.com/drive/folders/1W0Pqv_rIbYimQVMchpkBIfuzGILDQH2y",
+    order: 3,
+    status: "published",
+  },
+];
 
 export const infoPages: InfoPage[] = [
   {

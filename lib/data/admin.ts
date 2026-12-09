@@ -26,6 +26,8 @@ import {
   listInfoPages,
   listPastQuestions,
   listSponsors,
+  listAcademicResources,
+  getAcademicResourceById,
 } from "@/lib/data/store";
 
 export async function getAdminContent() {
@@ -126,6 +128,16 @@ export async function getAdminAlbum(id: string) {
       : [],
   );
   return { album, photos };
+}
+
+export async function getAdminAcademicResources() {
+  await requireAdmin();
+  return (await listAcademicResources()).sort((a, b) => a.level - b.level || a.order - b.order);
+}
+
+export async function getAdminAcademicResource(id: string) {
+  await requireAdmin();
+  return getAcademicResourceById(id);
 }
 
 export async function getAdminSponsor(id: string) {

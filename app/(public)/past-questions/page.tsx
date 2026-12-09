@@ -3,12 +3,16 @@ import { PageHeader, Section } from "@/components/layout/container";
 import { Badge } from "@/components/ui/badge";
 import { Chip } from "@/components/ui/chip";
 import { EmptyState } from "@/components/ui/placeholder";
-import { getPastQuestions } from "@/lib/data/public";
+import { AcademicResources } from "@/components/resources/academic-resources";
+import { getAcademicResources, getPastQuestions } from "@/lib/data/public";
 
-export const metadata: Metadata = { title: "Past Questions" };
+export const metadata: Metadata = {
+  title: "Past Questions",
+  description: "Academic resources by year and past examination papers by level, for the Faculty of Management Sciences.",
+};
 
 export default async function PastQuestionsPage() {
-  const questions = await getPastQuestions();
+  const [questions, resources] = await Promise.all([getPastQuestions(), getAcademicResources()]);
   const byLevel = Map.groupBy(questions, (question) => question.level);
   const levels = [...byLevel.keys()];
 
@@ -17,11 +21,22 @@ export default async function PastQuestionsPage() {
       <PageHeader
         eyebrow="Resources"
         title="Past Questions"
-        description="Past examination papers from the Faculty of Management Sciences, grouped by level, session and semester."
+        description="Course materials for each year, and past examination papers from the Faculty of Management Sciences."
       />
+      {resources.length ? (
+        <Section id="resources">
+          <h2 className="font-display text-2xl font-medium tracking-tight">Academic resources</h2>
+          <p className="mb-6 mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
+            Course outlines, slides and other study materials for each year, on Google Drive. They open in a new tab, and
+            no account is needed.
+          </p>
+          <AcademicResources resources={resources} />
+        </Section>
+      ) : null}
       {questions.length ? (
         <>
           <Section className="pb-0 sm:pb-0">
+            {resources.length ? <h2 className="mb-2 font-display text-2xl font-medium tracking-tight">Past papers</h2> : null}
             <p className="max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
               Papers are listed by course code so you can find the right sitting quickly. Open a
               paper on Google Drive when a link is available. Listed papers without a link can
@@ -78,6 +93,7 @@ export default async function PastQuestionsPage() {
         </>
       ) : (
         <Section>
+          {resources.length ? <h2 className="mb-4 font-display text-2xl font-medium tracking-tight">Past papers</h2> : null}
           <EmptyState title="No past questions yet" />
         </Section>
       )}

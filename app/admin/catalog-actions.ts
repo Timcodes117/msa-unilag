@@ -15,11 +15,13 @@ import {
 } from "@/app/admin/form-helpers";
 import { requireAdmin } from "@/lib/auth";
 import {
+  deleteAcademicResourceById,
   deleteAdminAccountById,
   deleteAssociationById,
   deleteExecutiveById,
   deletePastQuestionById,
   deleteSponsorById,
+  getAcademicResourceById,
   getAdminAccountById,
   getAssociationById,
   getExecutiveById,
@@ -28,6 +30,7 @@ import {
   getSettingsRecord,
   getSponsorById,
   recordActivity,
+  upsertAcademicResource,
   upsertAdminAccount,
   upsertAssociation,
   upsertExecutive,
@@ -39,6 +42,7 @@ import {
 import { slugify } from "@/lib/slug";
 import { toAdminHref } from "@/lib/urls";
 import type {
+  AcademicResource,
   AdminAccount,
   AdminRole,
   Association,
@@ -343,4 +347,51 @@ export async function deleteAdminAccount(id: string) {
   await deleteAdminAccountById(id);
   await recordActivity("Removed an administrator account", "users");
   redirect(toAdminHref("/admin/users"));
+}
+
+export async function saveAcademicResource(
+  _prev: ContentActionState,
+  formData: FormData,
+): Promise<ContentActionState> {
+  await requireAdmin();
+  try {
+    const intent = intentOf(formData);
+    const id = text(formData, "id") || newId();
+    const existing = text(formData, "id") ? await getAcademicResourceById(id) : null;
+    const title = text(formData, "title");
+    requireName(title, "a title");
+    const url = text(formData, "url");
+    if (url && !/^https:\/\//i.test(url)) throw new Error("The link should start with https://");
+    const description = text(formData, "description");
+    if (intent === "publish" && !url && !description) {
+      throw new Error("Add a link, or a note explaining when the resources will be ready, before publishing.");
+    }
+    const semesterValue = text(formData, "semester");
+
+    const item: AcademicResource = {
+      id,
+      title,
+      level: numberFrom(formData, "level") ?? existing?.level ?? 100,
+      semester: semesterValue === "First" || semesterValue === "Second" ? semesterValue : undefined,
+      url: url || undefined,
+      description: description || undefined,
+      order: numberFrom(formData, "order") ?? existing?.order ?? 1,
+      status: statusOf(intent),
+    };
+
+    await upsertAcademicResource(item);
+    await recordActivity(`${intent === "publish" ? "Published" : "Saved"} academic resource: ${item.title}`, "resources");
+    updateTag("academic-resources");
+    redirect(toAdminHref(`/admin/resources/${item.id}?saved=1`));
+  } catch (error) {
+    return fail(error, "Could not save this resource.");
+  }
+}
+
+export async function deleteAcademicResource(id: string) {
+  await requireAdmin();
+  await deleteAcademicResourceById(id);
+  await recordActivity("Removed an academic resource", "resources");
+  updateTag("academic-resources");
+  redirect(toAdminHref("/admin/resources"));
 }
