@@ -23,11 +23,11 @@ export async function POST(request: Request) {
   }
 
   const uploadsMissing = missingSettings(getSetupStatus().filter((area) => area.id === "uploads"));
-  if (!isR2Configured() || uploadsMissing.length) {
+  if (!isR2Configured()) {
     return Response.json(
       {
         error:
-          `Uploads are not set up yet. Missing in the hosting settings: ${uploadsMissing.join(", ")}. See Admin → Setup status. Pasting a link still works.`,
+          `Uploads are not set up yet. Missing or wrong in the hosting settings: ${uploadsMissing.join(", ")}. See Admin → Setup status. Pasting a link still works.`,
       },
       { status: 503 },
     );

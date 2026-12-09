@@ -41,6 +41,14 @@ function check(
   return { name, purpose, where, ok: !problem, problem, optional };
 }
 
+/** R2 IDs and keys are lowercase hex of a fixed length; anything else is usually the wrong value pasted in. */
+function hexOf(length: number, what: string) {
+  return (raw: string) =>
+    new RegExp(`^[0-9a-f]{${length}}$`).test(raw)
+      ? undefined
+      : `Doesn't look like ${what}: expected ${length} characters of 0–9 and a–f, found ${raw.length} characters`;
+}
+
 function area(id: SetupArea["id"], title: string, impact: string, settings: SettingCheck[]): SetupArea {
   return { id, title, impact, settings, ready: settings.every((setting) => setting.ok) };
 }
@@ -73,13 +81,24 @@ export function getSetupStatus(): SetupArea[] {
       ),
     ]),
     area("uploads", "Photo and file uploads", "Admins can't upload photos or files; pasting a link still works.", [
-      check("R2_ACCOUNT_ID", "Your Cloudflare account ID.", "Cloudflare → R2 → Overview, “Account ID” on the right."),
+      check(
+        "R2_ACCOUNT_ID",
+        "Your Cloudflare account ID.",
+        "Cloudflare → R2 → Overview, “Account ID” on the right. It's also in your dashboard address.",
+        hexOf(32, "an account ID"),
+      ),
       check(
         "R2_ACCESS_KEY_ID",
         "Key for uploading to the bucket.",
-        "Cloudflare → R2 → Manage API tokens → Create token with “Object Read & Write” on the bucket.",
+        "Cloudflare → R2 → Manage API tokens → Create token with “Object Read & Write” on the bucket. Use the S3 “Access Key ID”, not the “Token value”.",
+        hexOf(32, "an Access Key ID"),
       ),
-      check("R2_SECRET_ACCESS_KEY", "Secret that goes with the access key.", "Shown once, together with the access key, when the token is created."),
+      check(
+        "R2_SECRET_ACCESS_KEY",
+        "Secret that goes with the access key.",
+        "Shown once, together with the Access Key ID, when the token is created: the S3 “Secret Access Key”.",
+        hexOf(64, "a Secret Access Key"),
+      ),
       check("R2_BUCKET_NAME", "Name of the storage bucket.", "Cloudflare → R2 → the bucket's name, e.g. msa-unilag."),
       check(
         "R2_PUBLIC_BASE_URL",
