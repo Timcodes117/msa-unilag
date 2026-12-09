@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { defaultPreviewImage } from "@/lib/preview";
 import { Geist, Geist_Mono, Inter_Tight } from "next/font/google";
 import { site } from "@/lib/site";
 import "./globals.css";
@@ -25,6 +26,16 @@ export const metadata: Metadata = {
     template: `%s | ${site.shortName}`,
   },
   description: site.description,
+  openGraph: {
+    title: `${site.shortName} | ${site.name}`,
+    description: site.description,
+    url: "/",
+    siteName: site.name,
+    locale: "en_NG",
+    type: "website",
+    images: [defaultPreviewImage],
+  },
+  twitter: { card: "summary_large_image", images: [defaultPreviewImage.url] },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

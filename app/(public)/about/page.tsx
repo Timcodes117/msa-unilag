@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { previewMetadata } from "@/lib/preview";
 import { AboutMasthead } from "@/components/layout/about-masthead";
 import { Section } from "@/components/layout/container";
 import { Eyebrow } from "@/components/ui/eyebrow";
@@ -10,7 +11,11 @@ import { photos } from "@/lib/media";
 import { site } from "@/lib/site";
 import { formatPhone } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "About MSA" };
+export const metadata: Metadata = previewMetadata({
+  title: "About MSA",
+  description: "Who we are, and what we do for management students at the University of Lagos.",
+  path: "/about",
+});
 
 export default async function AboutPage() {
   const [page, executives, settings] = await Promise.all([

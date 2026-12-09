@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { previewMetadata } from "@/lib/preview";
 import { AboutMasthead } from "@/components/layout/about-masthead";
 import { Section } from "@/components/layout/container";
 import { buttonClasses } from "@/components/ui/button";
@@ -6,7 +7,11 @@ import { Card } from "@/components/ui/card";
 import { Prose } from "@/components/ui/prose";
 import { getInfoPage } from "@/lib/data/public";
 
-export const metadata: Metadata = { title: "Constitution" };
+export const metadata: Metadata = previewMetadata({
+  title: "Constitution",
+  description: "The constitution of the Management Students Association, University of Lagos.",
+  path: "/constitution",
+});
 
 export default async function ConstitutionPage() {
   const page = await getInfoPage("constitution");

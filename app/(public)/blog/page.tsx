@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
+import { previewMetadata } from "@/lib/preview";
 import { PageHeader, Section } from "@/components/layout/container";
 import { LinkCard } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/placeholder";
 import { getBlogPosts } from "@/lib/data/public";
 import { formatDate } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Blog" };
+export const metadata: Metadata = previewMetadata({
+  title: "Blog",
+  description: "Stories, guides and opinions from students of the Faculty of Management Sciences, UNILAG.",
+  path: "/blog",
+});
 
 export default async function BlogPage() {
   const posts = await getBlogPosts();

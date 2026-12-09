@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
+import { previewMetadata } from "@/lib/preview";
 import { NewsFeed, type BlogSlide, type FeedPost, type SideAccount, type SideFeature } from "@/components/news/social-feed";
 import { getAnnouncements, getAssociations, getBlogPosts, getEvents, getNewsCommentCounts } from "@/lib/data/public";
 
-export const metadata: Metadata = { title: "News & Announcements" };
+export const metadata: Metadata = previewMetadata({
+  title: "News & Announcements",
+  description: "Notices and announcements from the Management Students Association, UNILAG.",
+  path: "/news",
+});
 
 export default async function NewsPage() {
   const announcements = await getAnnouncements();

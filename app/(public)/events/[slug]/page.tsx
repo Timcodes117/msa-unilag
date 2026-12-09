@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { previewMetadata } from "@/lib/preview";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { staticSlugParams } from "@/lib/slug";
@@ -14,7 +15,9 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/events/[slug]">): Promise<Metadata> {
   const event = await getEvent((await params).slug);
-  return event ? { title: event.title, description: event.summary } : {};
+  return event
+    ? previewMetadata({ title: event.title, description: event.summary, path: `/events/${event.slug}`, image: event.image })
+    : {};
 }
 
 export default function EventPage({ params }: PageProps<"/events/[slug]">) {

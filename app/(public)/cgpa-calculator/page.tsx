@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
+import { previewMetadata } from "@/lib/preview";
 import { PageHeader, Section } from "@/components/layout/container";
 import { Card } from "@/components/ui/card";
 import { gradeScale } from "@/lib/cgpa";
 import { Calculator } from "./calculator";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = previewMetadata({
   title: "CGPA Calculator",
   description: "Free GPA and CGPA calculator for management students. No account needed.",
-};
+  path: "/cgpa-calculator",
+  image: "/IridescentCalculator.png",
+});
 
 export default function CgpaCalculatorPage() {
   return (

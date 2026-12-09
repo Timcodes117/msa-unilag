@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { previewMetadata } from "@/lib/preview";
 import { PageHeader, Section } from "@/components/layout/container";
 import { Badge } from "@/components/ui/badge";
 import { Chip } from "@/components/ui/chip";
@@ -6,10 +7,12 @@ import { EmptyState } from "@/components/ui/placeholder";
 import { AcademicResources } from "@/components/resources/academic-resources";
 import { getAcademicResources, getAssociations, getPastQuestions } from "@/lib/data/public";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = previewMetadata({
   title: "Past Questions",
   description: "Academic resources by year and past examination papers by level, for the Faculty of Management Sciences.",
-};
+  path: "/past-questions",
+  image: "/FuturisticPastQuestionsStudy.png",
+});
 
 export default async function PastQuestionsPage() {
   const [questions, resources, associations] = await Promise.all([

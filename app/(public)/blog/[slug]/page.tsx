@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { previewMetadata } from "@/lib/preview";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { staticSlugParams } from "@/lib/slug";
@@ -12,7 +13,9 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): Promise<Metadata> {
   const post = await getBlogPost((await params).slug);
-  return post ? { title: post.title, description: post.excerpt } : {};
+  return post
+    ? previewMetadata({ title: post.title, description: post.excerpt, path: `/blog/${post.slug}`, image: post.coverImage, type: "article", publishedAt: post.publishedAt })
+    : {};
 }
 
 export default function BlogPostPage({ params }: PageProps<"/blog/[slug]">) {
