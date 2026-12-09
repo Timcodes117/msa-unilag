@@ -371,6 +371,7 @@ export async function saveAcademicResource(
     const item: AcademicResource = {
       id,
       title,
+      association: text(formData, "association") || undefined,
       level: numberFrom(formData, "level") ?? existing?.level ?? 100,
       semester: semesterValue === "First" || semesterValue === "Second" ? semesterValue : undefined,
       url: url || undefined,

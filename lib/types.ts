@@ -140,6 +140,8 @@ export type PastQuestion = {
 export type AcademicResource = {
   id: string;
   title: string;
+  /** Slug of the department association it belongs to; empty for faculty-wide material. */
+  association?: string;
   /** 100, 200, … for one level; 0 for material that applies to every level. */
   level: number;
   /** Leave empty for material that covers the whole session. */

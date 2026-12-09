@@ -12,7 +12,13 @@ import { EditorCard, Field } from "./editor-field";
 
 const initial: ContentActionState = { error: null };
 
-export function AcademicResourceForm({ item }: { item?: AcademicResource }) {
+export function AcademicResourceForm({
+  item,
+  departments,
+}: {
+  item?: AcademicResource;
+  departments: { slug: string; name: string; summary: string }[];
+}) {
   const [state, action, pending] = useActionState(saveAcademicResource, initial);
 
   return (
@@ -23,8 +29,18 @@ export function AcademicResourceForm({ item }: { item?: AcademicResource }) {
           <Field label="Title" hint="What students will click, e.g. First Semester, Second Semester, or Other materials.">
             <input name="title" required defaultValue={item?.title} placeholder="First Semester" className={fieldClass} />
           </Field>
+          <Field label="Department" hint="Whose students this is for. Choose “Whole faculty” for material every department can use.">
+            <select name="association" defaultValue={item?.association ?? ""} className={fieldClass}>
+              <option value="">Whole faculty</option>
+              {departments.map((department) => (
+                <option key={department.slug} value={department.slug}>
+                  {department.name}: {department.summary.replace(/\.$/, "")}
+                </option>
+              ))}
+            </select>
+          </Field>
           <div className="grid gap-4 sm:grid-cols-3">
-            <Field label="Year">
+            <Field label="Year" hint="“All years” for a folder that covers the whole department.">
               <select name="level" defaultValue={item?.level ?? 100} className={fieldClass}>
                 {resourceLevels.map((level) => (
                   <option key={level} value={level}>

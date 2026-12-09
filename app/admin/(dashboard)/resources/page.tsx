@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminSearch } from "@/components/admin/admin-search";
 import { AdminPageHeader, AdminTable, NotConnectedNotice, StatusBadge } from "@/components/admin/admin-ui";
-import { getAdminAcademicResources } from "@/lib/data/admin";
+import { getAdminAcademicResources, getAdminContent } from "@/lib/data/admin";
 import { resourceLevelLabel } from "@/lib/resources";
 import { matchesQuery } from "@/lib/utils";
 import { toAdminHref } from "@/lib/urls";
@@ -13,16 +13,21 @@ export const instant = false;
 export const metadata: Metadata = { title: "Academic Resources" };
 
 export default async function AdminResourcesPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const [resources, { q = "" }] = await Promise.all([getAdminAcademicResources(), searchParams]);
+  const [resources, { associations }, { q = "" }] = await Promise.all([
+    getAdminAcademicResources(),
+    getAdminContent(),
+    searchParams,
+  ]);
+  const departmentName = (slug?: string) => associations.find((item) => item.slug === slug)?.name ?? "Whole faculty";
   const rows = resources.filter((row) =>
-    matchesQuery(q, row.title, row.description, row.semester, resourceLevelLabel(row.level)),
+    matchesQuery(q, row.title, row.description, row.semester, resourceLevelLabel(row.level), departmentName(row.association)),
   );
 
   return (
     <>
       <AdminPageHeader
         title="Academic Resources"
-        description="Drive folders of course outlines, slides and study materials, shown by year at the top of the Past Questions page."
+        description="Drive folders of course outlines, slides and study materials, shown by department and year at the top of the Past Questions page."
         createLabel="Add resource"
         createHref="/admin/resources/new"
       />
@@ -39,6 +44,7 @@ export default async function AdminResourcesPage({ searchParams }: { searchParam
               </Link>
             ),
           },
+          { header: "Department", cell: (row) => departmentName(row.association) },
           { header: "Year", cell: (row) => resourceLevelLabel(row.level) },
           { header: "Semester", cell: (row) => row.semester ?? "Whole session" },
           {

@@ -463,20 +463,22 @@ export const sponsors: Sponsor[] = [
 
 export const pastQuestions: PastQuestion[] = [];
 
-/** The Academic Resources Drive shared from the VP's desk at the start of the session. */
+/** Department resource folders: ERHRM's by year (from the VP's desk), and whole-department folders. */
 export const academicResources: AcademicResource[] = [
   {
-    id: "resources-all",
+    id: "resources-erhrm-all",
     title: "Academic Resources Drive",
+    association: "erhrmsa",
     level: 0,
     url: "https://drive.google.com/drive/folders/1i1HrhOcMpivQyT4rSLlwyKGkll4NGE7r",
-    description: "Every level's folders in one place: course outlines, slides and other materials for both semesters.",
+    description: "Every year's folders in one place: course outlines, slides and other materials for both semesters.",
     order: 0,
     status: "published",
   },
   {
     id: "resources-100",
     title: "First & Second Semester",
+    association: "erhrmsa",
     level: 100,
     url: "https://drive.google.com/drive/folders/1xEC57kJrA2y-jGAD8YkxgDk3kt0vZa-Y",
     description: "Both semesters, compiled.",
@@ -486,6 +488,7 @@ export const academicResources: AcademicResource[] = [
   {
     id: "resources-200-first",
     title: "First Semester",
+    association: "erhrmsa",
     level: 200,
     semester: "First",
     url: "https://drive.google.com/drive/folders/11bTMElEpV5v5EQFc8p1Es_l2J6pgpUYt",
@@ -495,6 +498,7 @@ export const academicResources: AcademicResource[] = [
   {
     id: "resources-200-second",
     title: "Second Semester",
+    association: "erhrmsa",
     level: 200,
     semester: "Second",
     url: "https://drive.google.com/drive/folders/1gXqNxDPdhxnH-yt0Z5LLINgFugrSoKWP",
@@ -504,6 +508,7 @@ export const academicResources: AcademicResource[] = [
   {
     id: "resources-300-note",
     title: "Coming with the new curriculum",
+    association: "erhrmsa",
     level: 300,
     description:
       "Year 3 is on a new curriculum, so there are no resources for this level yet. They will be added as the semester begins and the new curriculum takes effect.",
@@ -513,6 +518,7 @@ export const academicResources: AcademicResource[] = [
   {
     id: "resources-400-first",
     title: "First Semester",
+    association: "erhrmsa",
     level: 400,
     semester: "First",
     url: "https://drive.google.com/drive/folders/1X2jRbOntWeUvYk-g900zHVukML2JxKZ4",
@@ -522,6 +528,7 @@ export const academicResources: AcademicResource[] = [
   {
     id: "resources-400-second",
     title: "Second Semester",
+    association: "erhrmsa",
     level: 400,
     semester: "Second",
     url: "https://drive.google.com/drive/folders/1guI6AHobIJkGhQ4sbxCUKNdWg20jY7bo",
@@ -531,9 +538,38 @@ export const academicResources: AcademicResource[] = [
   {
     id: "resources-400-other",
     title: "Other materials",
+    association: "erhrmsa",
     level: 400,
     url: "https://drive.google.com/drive/folders/1W0Pqv_rIbYimQVMchpkBIfuzGILDQH2y",
     order: 3,
+    status: "published",
+  },
+  {
+    id: "resources-asisa",
+    title: "ASISA resource folder",
+    association: "asisa",
+    level: 0,
+    url: "https://drive.google.com/drive/folders/1yl2SBsBxoAx2CrQI15SmDJhGO5Ls0Psr",
+    order: 0,
+    status: "published",
+  },
+  {
+    id: "resources-taxation-ccmas",
+    title: "CCMAS Taxation",
+    association: "antas",
+    level: 0,
+    url: "https://drive.google.com/drive/folders/1wV_JNM_oLdczCfB1IT8f_X3S8SkYB2v_",
+    description: "Taxation materials for the new CCMAS curriculum.",
+    order: 0,
+    status: "published",
+  },
+  {
+    id: "resources-finsa",
+    title: "FINSA resource folder",
+    association: "finsa",
+    level: 0,
+    url: "https://drive.google.com/drive/folders/1cJVo261ubL60TC6tz2exVlPFGAjZ__yu",
+    order: 0,
     status: "published",
   },
 ];

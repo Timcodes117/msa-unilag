@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Chip } from "@/components/ui/chip";
 import { EmptyState } from "@/components/ui/placeholder";
 import { AcademicResources } from "@/components/resources/academic-resources";
-import { getAcademicResources, getPastQuestions } from "@/lib/data/public";
+import { getAcademicResources, getAssociations, getPastQuestions } from "@/lib/data/public";
 
 export const metadata: Metadata = {
   title: "Past Questions",
@@ -12,7 +12,11 @@ export const metadata: Metadata = {
 };
 
 export default async function PastQuestionsPage() {
-  const [questions, resources] = await Promise.all([getPastQuestions(), getAcademicResources()]);
+  const [questions, resources, associations] = await Promise.all([
+    getPastQuestions(),
+    getAcademicResources(),
+    getAssociations(),
+  ]);
   const byLevel = Map.groupBy(questions, (question) => question.level);
   const levels = [...byLevel.keys()];
 
@@ -27,10 +31,10 @@ export default async function PastQuestionsPage() {
         <Section id="resources">
           <h2 className="font-display text-2xl font-medium tracking-tight">Academic resources</h2>
           <p className="mb-6 mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
-            Course outlines, slides and other study materials for each year, on Google Drive. They open in a new tab, and
+            Course outlines, slides and other study materials from each department, on Google Drive. They open in a new tab, and
             no account is needed.
           </p>
-          <AcademicResources resources={resources} />
+          <AcademicResources resources={resources} departments={associations} />
         </Section>
       ) : null}
       {questions.length ? (

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AcademicResourceForm } from "@/components/admin/academic-resource-form";
 import { EditorHeader } from "@/components/admin/editor-field";
-import { getAdminAcademicResource } from "@/lib/data/admin";
+import { getAdminAcademicResource, getAdminContent } from "@/lib/data/admin";
 import { resourceLevelLabel } from "@/lib/resources";
 
 /** Admin pages read the sign-in cookie for every request, so navigating to one may wait for the server. */
@@ -11,7 +11,7 @@ export const instant = false;
 export const metadata: Metadata = { title: "Edit resource" };
 
 export default async function EditAcademicResourcePage({ params }: { params: Promise<{ id: string }> }) {
-  const item = await getAdminAcademicResource((await params).id);
+  const [item, { associations }] = await Promise.all([getAdminAcademicResource((await params).id), getAdminContent()]);
   if (!item) notFound();
 
   return (
@@ -19,10 +19,10 @@ export default async function EditAcademicResourcePage({ params }: { params: Pro
       <EditorHeader
         backHref="/admin/resources"
         backLabel="Academic Resources"
-        title={`${resourceLevelLabel(item.level).split(" · ")[0]}: ${item.title}`}
+        title={`${associations.find((a) => a.slug === item.association)?.name ?? "Faculty"} · ${resourceLevelLabel(item.level).split(" · ")[0]}: ${item.title}`}
         status={item.status}
       />
-      <AcademicResourceForm item={item} />
+      <AcademicResourceForm item={item} departments={associations} />
     </>
   );
 }

@@ -132,7 +132,9 @@ export async function getAdminAlbum(id: string) {
 
 export async function getAdminAcademicResources() {
   await requireAdmin();
-  return (await listAcademicResources()).sort((a, b) => a.level - b.level || a.order - b.order);
+  return (await listAcademicResources()).sort(
+    (a, b) => (a.association ?? "").localeCompare(b.association ?? "") || a.level - b.level || a.order - b.order,
+  );
 }
 
 export async function getAdminAcademicResource(id: string) {
