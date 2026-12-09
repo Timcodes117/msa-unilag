@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AdminPageHeader, NotConnectedNotice } from "@/components/admin/admin-ui";
+import { AdminPageHeader, DetailList, NotConnectedNotice, siteSetup } from "@/components/admin/admin-ui";
 import { getAdminContent } from "@/lib/data/admin";
 import { formatDate } from "@/lib/utils";
 import { toAdminHref } from "@/lib/urls";
@@ -16,6 +16,11 @@ export default async function AdminOverviewPage() {
     { label: "Past questions", href: "/admin/past-questions", items: content.pastQuestions },
   ];
 
+  const setup = siteSetup();
+  const state = (ok: boolean, yes: string, no: string) => (
+    <span className={ok ? "text-emerald-700" : "text-amber-700"}>{ok ? yes : no}</span>
+  );
+
   return (
     <>
       <AdminPageHeader
@@ -23,23 +28,25 @@ export default async function AdminOverviewPage() {
         description={`Current academic session: ${content.settings.currentSession}`}
       />
       <NotConnectedNotice />
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
+      <div className="flex min-w-0 flex-col gap-6">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {cards.map((card) => {
           const drafts = card.items.filter((item) => item.status === "draft").length;
           return (
             <Link
               key={card.href}
               href={toAdminHref(card.href)}
-              className="rounded-[28px] bg-white p-6 shadow-[0_8px_40px_-12px_rgba(15,23,42,0.08)] transition-transform hover:-translate-y-0.5"
+              className="rounded-xl border border-slate-200 bg-white p-5 transition-colors hover:border-slate-300"
             >
               <p className="text-sm text-slate-500">{card.label}</p>
-              <p className="mt-2 text-4xl font-bold tracking-tight text-slate-900">{card.items.length}</p>
+              <p className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">{card.items.length}</p>
               <p className="mt-2 text-xs text-slate-400">{drafts > 0 ? `${drafts} draft` : "On the public site"}</p>
             </Link>
           );
         })}
       </div>
-      <section className="rounded-[28px] bg-white p-6 shadow-[0_8px_40px_-12px_rgba(15,23,42,0.08)]">
+      <section className="rounded-xl border border-slate-200 bg-white p-6">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-lg font-semibold text-slate-900">Recent activity</h2>
           <Link href={toAdminHref("/admin/activity")} className="text-sm font-medium text-slate-500 hover:text-slate-900">
@@ -59,6 +66,27 @@ export default async function AdminOverviewPage() {
           <p className="mt-4 text-sm text-slate-500">Activity appears here after saves go to Atlas.</p>
         )}
       </section>
+      </div>
+      <aside className="flex flex-col gap-4 lg:sticky lg:top-20">
+        <DetailList
+          title="Site setup"
+          rows={[
+            { label: "Database", value: state(setup.database, "Connected", "Not connected") },
+            { label: "Photo uploads", value: state(setup.uploads, "Ready", "Not set up") },
+            { label: "Admin sign-in", value: "Shared password" },
+            { label: "Academic session", value: content.settings.currentSession },
+          ]}
+        />
+        <DetailList
+          title="Quick actions"
+          rows={[
+            { label: "Post a notice", value: <Link href={toAdminHref("/admin/news/new")} className="text-blue-700 hover:underline">New notice →</Link> },
+            { label: "Add an event", value: <Link href={toAdminHref("/admin/events/new")} className="text-blue-700 hover:underline">New event →</Link> },
+            { label: "Add photos", value: <Link href={toAdminHref("/admin/gallery/new")} className="text-blue-700 hover:underline">New album →</Link> },
+          ]}
+        />
+      </aside>
+      </div>
     </>
   );
 }

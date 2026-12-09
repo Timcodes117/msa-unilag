@@ -3,11 +3,10 @@
 import { Suspense } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTransition } from "react";
-import { fieldClass } from "@/lib/utils";
 
 export function AdminSearch({ placeholder }: { placeholder: string }) {
   return (
-    <Suspense fallback={<div className="h-[5.5rem] rounded-[28px] bg-white" />}>
+    <Suspense fallback={<div className="h-10" />}>
       <AdminSearchField placeholder={placeholder} />
     </Suspense>
   );
@@ -20,13 +19,18 @@ function AdminSearchField({ placeholder }: { placeholder: string }) {
   const [pending, startTransition] = useTransition();
 
   return (
-    <div className="rounded-[28px] bg-white px-6 py-4 shadow-[0_8px_40px_-12px_rgba(15,23,42,0.08)]">
-      <label className="block space-y-1.5 text-sm">
-        <span className="font-medium text-slate-900">Search</span>
+    <div className="flex items-center gap-3">
+      <label className="relative block w-full max-w-sm text-sm">
+        <span className="sr-only">Search</span>
+        <svg viewBox="0 0 24 24" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+          <circle cx="11" cy="11" r="6.5" />
+          <path d="m16 16 4 4" strokeLinecap="round" />
+        </svg>
         <input
+          type="search"
           defaultValue={params.get("q") ?? ""}
           placeholder={placeholder}
-          className={fieldClass}
+          className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-slate-900"
           onChange={(event) => {
             const value = event.target.value.trim();
             const next = new URLSearchParams(params.toString());
@@ -37,7 +41,7 @@ function AdminSearchField({ placeholder }: { placeholder: string }) {
           }}
         />
       </label>
-      {pending ? <p className="mt-2 text-xs text-slate-500">Filtering…</p> : null}
+      {pending ? <p className="text-xs text-slate-500">Filtering…</p> : null}
     </div>
   );
 }

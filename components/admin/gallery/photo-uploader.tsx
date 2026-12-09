@@ -137,7 +137,7 @@ export function PhotoUploader({ albumId, highlight = false }: { albumId: string;
           if (!busy) void run([...event.dataTransfer.files]);
         }}
         className={cn(
-          "flex flex-col items-center justify-center gap-3 rounded-[24px] border-2 border-dashed px-6 py-10 text-center transition",
+          "flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed px-6 py-10 text-center transition",
           dragging ? "border-slate-900 bg-slate-50" : highlight ? "border-slate-400 bg-slate-50/60" : "border-slate-200",
         )}
       >
@@ -152,7 +152,7 @@ export function PhotoUploader({ albumId, highlight = false }: { albumId: string;
           type="button"
           disabled={busy}
           onClick={() => input.current?.click()}
-          className="inline-flex h-11 items-center rounded-full bg-slate-900 px-6 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+          className="inline-flex h-10 items-center rounded-lg bg-slate-900 px-5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
         >
           {busy ? `Uploading ${Math.min(doneCount + 1, total)} of ${total}…` : "Choose photos"}
         </button>

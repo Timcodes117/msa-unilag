@@ -81,19 +81,39 @@ export const mainNav: NavGroup[] = [
   { label: "Sponsors", href: "/sponsors" },
 ];
 
-export const adminNav: NavLink[] = [
-  { label: "Overview", href: "/admin" },
-  { label: "News", href: "/admin/news" },
-  { label: "Comments", href: "/admin/comments" },
-  { label: "Blog", href: "/admin/blog" },
-  { label: "Events", href: "/admin/events" },
-  { label: "Leadership", href: "/admin/leadership" },
-  { label: "Gallery", href: "/admin/gallery" },
-  { label: "Sponsors", href: "/admin/sponsors" },
-  { label: "Past Questions", href: "/admin/past-questions" },
-  { label: "Associations", href: "/admin/associations" },
-  { label: "Pages", href: "/admin/pages" },
-  { label: "Users", href: "/admin/users" },
-  { label: "Activity", href: "/admin/activity" },
-  { label: "Settings", href: "/admin/settings" },
+export type AdminNavGroup = { label: string | null; items: NavLink[] };
+
+/** The admin sidebar, grouped by what editors are trying to do. */
+export const adminNavGroups: AdminNavGroup[] = [
+  { label: null, items: [{ label: "Overview", href: "/admin" }] },
+  {
+    label: "Publish",
+    items: [
+      { label: "News", href: "/admin/news" },
+      { label: "Comments", href: "/admin/comments" },
+      { label: "Blog", href: "/admin/blog" },
+      { label: "Events", href: "/admin/events" },
+      { label: "Gallery", href: "/admin/gallery" },
+    ],
+  },
+  {
+    label: "People & resources",
+    items: [
+      { label: "Leadership", href: "/admin/leadership" },
+      { label: "Associations", href: "/admin/associations" },
+      { label: "Sponsors", href: "/admin/sponsors" },
+      { label: "Past Questions", href: "/admin/past-questions" },
+    ],
+  },
+  {
+    label: "Site",
+    items: [
+      { label: "Pages", href: "/admin/pages" },
+      { label: "Settings", href: "/admin/settings" },
+      { label: "Users", href: "/admin/users" },
+      { label: "Activity", href: "/admin/activity" },
+    ],
+  },
 ];
+
+export const adminNav: NavLink[] = adminNavGroups.flatMap((group) => group.items);

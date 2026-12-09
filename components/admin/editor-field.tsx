@@ -4,7 +4,7 @@ import { toAdminHref } from "@/lib/urls";
 
 export function EditorCard({ children }: { children: ReactNode }) {
   return (
-    <div className="space-y-5 rounded-[28px] bg-white p-6 shadow-[0_8px_40px_-12px_rgba(15,23,42,0.08)]">
+    <div className="space-y-5 rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
       {children}
     </div>
   );
@@ -40,12 +40,12 @@ export function EditorHeader({
   status?: "draft" | "published";
 }) {
   return (
-    <header className="rounded-[28px] bg-white px-6 py-5 shadow-[0_8px_40px_-12px_rgba(15,23,42,0.08)]">
+    <header className="border-b border-slate-200 pb-5">
       <Link href={toAdminHref(backHref)} className="text-xs font-medium text-slate-500 hover:text-slate-900">
         ← {backLabel}
       </Link>
       <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">{title}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{title}</h1>
         {status ? (
           <span
             className={`rounded-full px-3 py-1 text-xs font-medium ${

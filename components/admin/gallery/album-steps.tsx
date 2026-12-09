@@ -10,7 +10,7 @@ const steps = [
 export function AlbumSteps({ done }: { done: [boolean, boolean, boolean] }) {
   const current = done.findIndex((value) => !value);
   return (
-    <ol className="grid gap-3 rounded-[28px] bg-white p-4 shadow-[0_8px_40px_-12px_rgba(15,23,42,0.08)] sm:grid-cols-3 sm:p-5">
+    <ol className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-3 sm:p-5">
       {steps.map((step, index) => {
         const state = done[index] ? "done" : index === current ? "current" : "todo";
         return (
