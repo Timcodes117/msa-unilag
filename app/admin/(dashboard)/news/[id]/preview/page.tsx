@@ -25,10 +25,10 @@ export default async function PreviewAnnouncementPage({ params }: { params: Prom
 
   return (
     <div className="space-y-4">
-      <p className="rounded-[28px] bg-amber-50 px-6 py-4 text-sm text-amber-900">
+      <p className="rounded-xl border border-amber-200 bg-amber-50 px-6 py-4 text-sm text-amber-900">
         Preview only. {item.status === "published" ? "This is live on the public site." : "Drafts are not visible to visitors."}
       </p>
-      <div className="overflow-hidden rounded-[28px] bg-white">
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         <NewsThread post={post} comments={[]} />
       </div>
     </div>

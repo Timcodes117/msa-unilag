@@ -9,7 +9,7 @@ import { toAdminHref } from "@/lib/urls";
 
 export const metadata: Metadata = { title: "Gallery" };
 
-const card = "rounded-[28px] bg-white shadow-[0_8px_40px_-12px_rgba(15,23,42,0.08)]";
+const card = "rounded-xl border border-slate-200 bg-white";
 
 export default async function AdminGalleryPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const [albums, { q = "" }] = await Promise.all([getAdminGallery(), searchParams]);
@@ -46,7 +46,7 @@ export default async function AdminGalleryPage({ searchParams }: { searchParams:
             <li key={album.id}>
               <Link
                 href={toAdminHref(`/admin/gallery/${album.id}`)}
-                className={`${card} group block overflow-hidden transition-transform hover:-translate-y-0.5`}
+                className={`${card} group block overflow-hidden transition-colors hover:border-slate-300`}
               >
                 <div className="relative aspect-[16/10] bg-slate-100">
                   {album.coverSrc ? (
