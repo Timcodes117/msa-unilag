@@ -167,7 +167,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <Hero />
+      <Hero nextEvent={upcoming[0]} />
       <OverlapStack upcoming={programmes} />
 
       <div className="relative z-20 bg-white">
@@ -435,26 +435,24 @@ export default async function HomePage() {
                 <h2 className="mt-3 max-w-md font-display text-3xl font-semibold tracking-tight sm:text-4xl">
                   Be part of the MSA community.
                 </h2>
-                <p className="mt-3 max-w-md text-lg text-white/75">Get the latest updates, events and resources.</p>
-                <form className="mt-6 flex w-full min-w-0 max-w-md flex-col gap-2 sm:flex-row sm:items-center" action="/news">
-                  <label htmlFor="home-email" className="sr-only">
-                    Email address
-                  </label>
-                  <input
-                    id="home-email"
-                    type="email"
-                    disabled
-                    placeholder="Enter your email"
-                    className="h-12 w-full min-w-0 rounded-full border-0 bg-white px-5 text-sm text-ink outline-none placeholder:text-[#9CA3AF] sm:flex-1"
-                  />
-                  <button
-                    type="submit"
-                    className="inline-flex h-12 w-full shrink-0 items-center justify-center rounded-full bg-white px-5 text-sm font-semibold text-ink sm:w-auto"
-                  >
-                    Subscribe
-                  </button>
-                </form>
-                <p className="mt-3 text-[13px] text-white/60">The list opens soon. Notices stay on the news page until then.</p>
+                <p className="mt-3 max-w-md text-lg text-white/75">Get the latest updates, events and resources where you already are.</p>
+                {settings.socials.length ? (
+                  <ul className="mt-6 flex flex-wrap gap-2">
+                    {settings.socials.map((social) => (
+                      <li key={social.href}>
+                        <a
+                          href={social.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex h-11 items-center justify-center rounded-full bg-white px-5 text-sm font-semibold text-ink transition hover:bg-white/90"
+                        >
+                          {social.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                <p className="mt-3 text-[13px] text-white/60">Follow MSA for notices as they go out.</p>
               </div>
               <Image
                 src="/brand/msa-logo.png"

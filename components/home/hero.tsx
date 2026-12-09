@@ -1,7 +1,8 @@
 import { HeroCarousel, type HeroSlide } from "@/components/home/hero-carousel";
 import { ButtonLink } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
-import { photos } from "@/lib/media";
+import type { MsaEvent } from "@/lib/types";
+import { formatEventDate } from "@/lib/utils";
 
 const topicChips = [
   { href: "/about", label: "About" },
@@ -16,14 +17,15 @@ const toolChips = [
   { href: "/past-questions", label: "Past Questions" },
 ];
 
-const slides: HeroSlide[] = [
-  {
-    href: "/events/msa-champions-league",
-    title: "MSA Champions League",
-    subtitle: "Date to be announced",
-    watermark: "MSA CHAMPIONS",
-    accent: photos.trophy,
-  },
+const eventsSlide: HeroSlide = {
+  href: "/events",
+  title: "Events",
+  subtitle: "See what’s coming up",
+  watermark: "EVENTS",
+  accent: { src: "/ChromeEventsCalendarTicket.png", alt: "Events calendar and ticket" },
+};
+
+const toolSlides: HeroSlide[] = [
   {
     href: "/cgpa-calculator",
     title: "CGPA Calculator",
@@ -45,19 +47,25 @@ const slides: HeroSlide[] = [
     watermark: "LEADERSHIP",
     accent: { src: "/associationcrest.png", alt: "MSA association crest" },
   },
-  {
-    href: "/events",
-    title: "Events",
-    subtitle: "See what’s coming up",
-    watermark: "EVENTS",
-    accent: { src: "/ChromeEventsCalendarTicket.png", alt: "Events calendar and ticket" },
-  },
 ];
 
-export function Hero() {
+/** The next published event leads the carousel; with none, the carousel opens on the tools. */
+function slidesFor(next?: MsaEvent | null): HeroSlide[] {
+  if (!next) return [...toolSlides, eventsSlide];
+  const lead: HeroSlide = {
+    href: `/events/${next.slug}`,
+    title: next.title,
+    subtitle: next.startsAt ? formatEventDate(next.startsAt) : "Date to be announced",
+    watermark: "UP NEXT",
+    accent: eventsSlide.accent,
+  };
+  return [lead, ...toolSlides];
+}
+
+export function Hero({ nextEvent }: { nextEvent?: MsaEvent | null }) {
   return (
     <section className="overflow-x-clip pb-16 pt-[calc(var(--header-h,5.5rem)+3.25rem)] sm:pb-20 sm:pt-[calc(var(--header-h,5.5rem)+3.75rem)] lg:pb-28 lg:pt-[calc(var(--header-h,5.5rem)+4.5rem)]">
-      <HeroCarousel slides={slides} />
+      <HeroCarousel slides={slidesFor(nextEvent)} />
 
       <div className="mx-auto mt-8 max-w-[88rem] px-5 sm:mt-10 sm:px-8 lg:mt-12 lg:px-12">
         <div className="grid items-end gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-12">
