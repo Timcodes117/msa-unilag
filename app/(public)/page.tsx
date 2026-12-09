@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Hero } from "@/components/home/hero";
-import { OverlapStack, type HomeProgramme } from "@/components/home/overlap-stack";
+import { OverlapStack, type FilmShot, type HomeProgramme } from "@/components/home/overlap-stack";
 import { WhoWeAre, type HomeChapter } from "@/components/home/who-we-are";
 import { Container } from "@/components/layout/container";
 import { ButtonLink } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import {
   getBlogPosts,
   getEvents,
   getExecutives,
+  getGalleryAlbums,
   getInfoPage,
   getPastQuestions,
   getSettings,
@@ -117,8 +118,24 @@ const chapterFrames: Omit<HomeChapter, "body">[] = [
   },
 ];
 
+/** Album covers first, then each album's other photos in turn, up to eight shots. */
+function filmFromAlbums(albums: Awaited<ReturnType<typeof getGalleryAlbums>>): FilmShot[] {
+  const queues = albums.map(({ album, photos }) =>
+    photos
+      .filter((photo) => photo.kind === "image")
+      .map((photo) => ({ src: photo.src, alt: photo.caption || album.title, href: `/gallery#${album.slug}` })),
+  );
+  const shots: FilmShot[] = [];
+  for (let round = 0; shots.length < 8 && queues.some((queue) => queue.length > round); round++) {
+    for (const queue of queues) {
+      if (queue[round] && shots.length < 8) shots.push(queue[round]);
+    }
+  }
+  return shots;
+}
+
 export default async function HomePage() {
-  const [announcements, associations, posts, { upcoming, past }, executives, about, pastQuestions, settings] =
+  const [announcements, associations, posts, { upcoming, past }, executives, about, pastQuestions, settings, albums] =
     await Promise.all([
       getAnnouncements(),
       getAssociations(),
@@ -128,6 +145,7 @@ export default async function HomePage() {
       getInfoPage("about"),
       getPastQuestions(),
       getSettings(),
+      getGalleryAlbums(),
     ]);
 
   const aboutParagraphs = (about?.body ?? "")
@@ -162,13 +180,14 @@ export default async function HomePage() {
     title: event.title,
     text: event.summary,
   }));
+  const film = filmFromAlbums(albums);
   const news = announcements.slice(0, 3);
   const blog = posts.slice(0, 3);
 
   return (
     <>
       <Hero nextEvent={upcoming[0]} latestNews={announcements.find((item) => item.pinned) ?? announcements[0]} />
-      <OverlapStack upcoming={programmes} />
+      <OverlapStack upcoming={programmes} film={film} />
 
       <div className="relative z-20 bg-white">
       {intro || chapters.length ? (

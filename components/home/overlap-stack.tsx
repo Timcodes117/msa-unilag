@@ -14,7 +14,9 @@ const calendarProgramme: HomeProgramme = {
   text: "Everything the whole faculty can attend, in the order the dates are set.",
 };
 
-const film = [
+export type FilmShot = { src: string; alt: string; href?: string };
+
+const defaultFilm: FilmShot[] = [
   { src: photos.partnership.src, alt: photos.partnership.alt },
   { src: photos.gate.src, alt: photos.gate.alt },
   { src: "/association/BSA.jpeg", alt: "Business Students Association" },
@@ -23,7 +25,7 @@ const film = [
   { src: photos.championsLeague.src, alt: photos.championsLeague.alt },
 ];
 
-function FilmMarquee() {
+function FilmMarquee({ shots }: { shots: FilmShot[] }) {
   const windowRef = useRef<HTMLDivElement>(null);
   const setRef = useRef<HTMLUListElement>(null);
   const [copies, setCopies] = useState(4);
@@ -49,10 +51,10 @@ function FilmMarquee() {
       className="flex shrink-0 gap-3 pr-3"
       aria-hidden={hidden || undefined}
     >
-      {film.map((shot) => (
+      {shots.map((shot) => (
         <li key={`${copy}-${shot.src}`} className="shrink-0">
           <Link
-            href="/gallery"
+            href={shot.href ?? "/gallery"}
             tabIndex={hidden ? -1 : undefined}
             className="relative block h-40 w-32 overflow-hidden rounded-2xl sm:h-44 sm:w-36"
           >
@@ -95,7 +97,8 @@ function OverlapSurface({ className, children }: { className?: string; children:
   );
 }
 
-export function OverlapStack({ upcoming = [] }: { upcoming?: HomeProgramme[] }) {
+export function OverlapStack({ upcoming = [], film = [] }: { upcoming?: HomeProgramme[]; film?: FilmShot[] }) {
+  const shots = film.length >= 4 ? film : [...film, ...defaultFilm].slice(0, Math.max(6, film.length));
   const programmes = [...upcoming.slice(0, 2), calendarProgramme];
 
   const rootRef = useRef<HTMLElement>(null);
@@ -284,7 +287,7 @@ export function OverlapStack({ upcoming = [] }: { upcoming?: HomeProgramme[] }) 
             </div>
             <div className="mt-10 h-px w-full bg-white/25" />
           </div>
-          <FilmMarquee />
+          <FilmMarquee shots={shots} />
         </OverlapSurface>
       </article>
     </section>
