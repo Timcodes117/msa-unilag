@@ -6,7 +6,7 @@ import type { NavGroup } from "@/lib/site";
 type MegaConfig = {
   allHref: string;
   allLabel: string;
-  featured: { src: string; alt: string };
+  featured: { src: string; alt: string; position?: string };
   footer: { href: string; label: string }[];
 };
 
@@ -14,7 +14,7 @@ const megaByLabel: Record<string, MegaConfig> = {
   About: {
     allHref: "/about",
     allLabel: "All about",
-    featured: photos.study,
+    featured: photos.aboutHero,
     footer: [
       { href: "/leadership", label: "Meet the executives" },
       { href: "/constitution", label: "Read the constitution" },
@@ -23,7 +23,7 @@ const megaByLabel: Record<string, MegaConfig> = {
   Updates: {
     allHref: "/news",
     allLabel: "All updates",
-    featured: photos.lecture,
+    featured: photos.welcomeBack,
     footer: [
       { href: "/events", label: "See upcoming events" },
       { href: "/gallery", label: "Open the gallery" },
@@ -32,7 +32,7 @@ const megaByLabel: Record<string, MegaConfig> = {
   Resources: {
     allHref: "/past-questions",
     allLabel: "All resources",
-    featured: photos.notebook,
+    featured: photos.pastQuestions,
     footer: [
       { href: "/past-questions", label: "Browse past questions" },
       { href: "/cgpa-calculator", label: "Open the calculator" },
@@ -94,6 +94,7 @@ export function HeaderMega({
               <Photo
                 src={mega.featured.src}
                 alt={mega.featured.alt}
+                position={mega.featured.position}
                 className="h-44 w-full xl:h-48"
                 sizes="20rem"
               />
