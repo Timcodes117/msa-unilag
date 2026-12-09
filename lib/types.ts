@@ -78,14 +78,35 @@ export type Association = {
 export type GalleryKind = "image" | "video";
 export type GallerySource = { type: "upload"; src: string } | { type: "drive"; url: string };
 
+/** A programme or set of photos. Visitors see an album only once it is published. */
+export type GalleryAlbum = Publishable & {
+  title: string;
+  description?: string;
+  /** The day the photos were taken, as YYYY-MM-DD. */
+  takenAt?: string;
+  /** The photo shown on the album card. Defaults to the first photo. */
+  coverId?: string;
+  /** Optional link to the full set on Google Drive. */
+  driveUrl?: string;
+  /** Optional YouTube or Google Drive link to a video of the programme. */
+  videoUrl?: string;
+};
+
+/** One photo inside an album. Its album decides whether visitors see it. */
 export type GalleryItem = {
   id: string;
+  albumId?: string;
+  /** Optional caption. Empty means the album title is used as the description. */
   title: string;
+  /** Position inside the album, lowest first. */
+  order?: number;
+  /** Legacy: the album name before albums existed. Used once to move items into albums. */
   album?: string;
   takenAt?: string;
   kind?: GalleryKind;
   source: GallerySource | null;
   status: Status;
+  createdAt?: string;
 };
 
 export type Sponsor = {

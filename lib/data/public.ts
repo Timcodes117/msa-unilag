@@ -8,6 +8,7 @@ import {
   listBlogPosts,
   listEvents,
   listExecutives,
+  listGalleryAlbums,
   listGalleryItems,
   listInfoPages,
   listNewsComments,
@@ -99,10 +100,33 @@ export async function getAssociations() {
   return listAssociations();
 }
 
-export async function getGalleryItems() {
+function coverFirst<T extends { id: string }>(items: T[], coverId?: string) {
+  const cover = items.find((item) => item.id === coverId);
+  return cover ? [cover, ...items.filter((item) => item !== cover)] : items;
+}
+
+/** Published albums, newest first, each with its photos in album order. */
+export async function getGalleryAlbums() {
   "use cache";
   cacheTag("gallery");
-  return (await listGalleryItems()).filter(isPublished);
+  const [albums, items] = await Promise.all([listGalleryAlbums(), listGalleryItems()]);
+  const photosByAlbum = Map.groupBy(
+    items
+      .filter((item) => item.albumId && item.source?.type === "upload")
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
+    (item) => item.albumId!,
+  );
+  return albums
+    .filter(isPublished)
+    .map((album) => ({
+      album,
+      photos: coverFirst(photosByAlbum.get(album.id) ?? [], album.coverId).flatMap((item) =>
+        item.source?.type === "upload"
+          ? [{ id: item.id, caption: item.title, src: item.source.src, kind: item.kind ?? ("image" as const) }]
+          : [],
+      ),
+    }))
+    .filter(({ album, photos }) => photos.length > 0 || album.driveUrl || album.videoUrl);
 }
 
 export async function getSponsors() {

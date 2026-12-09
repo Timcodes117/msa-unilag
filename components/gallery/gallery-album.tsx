@@ -7,7 +7,10 @@ import { cn } from "@/lib/utils";
 
 export type GalleryViewItem = {
   id: string;
+  /** Used as the image description. */
   title: string;
+  /** Shown over the photo when set. */
+  caption?: string;
   src: string;
   kind?: "image" | "video";
 };
@@ -92,9 +95,11 @@ export function GalleryAlbum({ items }: { items: GalleryViewItem[] }) {
                     className={bentoAspects[index % bentoAspects.length]}
                   />
                 )}
-                <p className="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-ink/70 to-transparent px-4 pb-4 pt-10 text-sm font-medium text-white">
-                  {item.title}
-                </p>
+                {item.caption ? (
+                  <p className="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-ink/70 to-transparent px-4 pb-4 pt-10 text-sm font-medium text-white">
+                    {item.caption}
+                  </p>
+                ) : null}
               </div>
             </button>
           </li>
@@ -110,7 +115,7 @@ export function GalleryAlbum({ items }: { items: GalleryViewItem[] }) {
           onClick={() => setOpen(null)}
         >
           <div className="flex items-center justify-between gap-3 px-4 py-4 sm:px-6">
-            <p className="min-w-0 truncate text-sm font-medium text-white">{current.title}</p>
+            <p className="min-w-0 truncate text-sm font-medium text-white">{current.caption ?? ""}</p>
             <button
               type="button"
               onClick={() => setOpen(null)}

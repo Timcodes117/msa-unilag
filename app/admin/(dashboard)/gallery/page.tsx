@@ -1,47 +1,97 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AdminPageHeader, NotConnectedNotice, StatusBadge } from "@/components/admin/admin-ui";
 import { AdminSearch } from "@/components/admin/admin-search";
-import { AdminPageHeader, AdminTable, NotConnectedNotice, StatusBadge } from "@/components/admin/admin-ui";
-import { getAdminContent } from "@/lib/data/admin";
-import { matchesQuery } from "@/lib/utils";
+import { ButtonLink } from "@/components/ui/button";
+import { getAdminGallery } from "@/lib/data/admin";
+import { formatDate, matchesQuery } from "@/lib/utils";
 import { toAdminHref } from "@/lib/urls";
 
 export const metadata: Metadata = { title: "Gallery" };
 
+const card = "rounded-[28px] bg-white shadow-[0_8px_40px_-12px_rgba(15,23,42,0.08)]";
+
 export default async function AdminGalleryPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const [{ galleryItems }, { q = "" }] = await Promise.all([getAdminContent(), searchParams]);
-  const rows = galleryItems.filter((row) => matchesQuery(q, row.title, row.album, row.kind));
+  const [albums, { q = "" }] = await Promise.all([getAdminGallery(), searchParams]);
+  const rows = albums.filter((album) => matchesQuery(q, album.title, album.description));
 
   return (
     <>
       <AdminPageHeader
         title="Gallery"
-        description="Images or videos. Direct upload, a file URL, or a Google Drive link."
-        createLabel="Add item"
+        description="Photos are grouped into albums, one album per programme or occasion."
+        createLabel="+ New album"
         createHref="/admin/gallery/new"
       />
       <NotConnectedNotice />
-      <AdminSearch placeholder="Search gallery" />
-      <AdminTable
-        rows={rows}
-        columns={[
-          {
-            header: "Title",
-            cell: (row) => (
-              <Link href={toAdminHref(`/admin/gallery/${row.id}`)} className="font-medium text-slate-900 hover:underline">
-                {row.title}
+      <section className={`${card} px-6 py-5`}>
+        <h2 className="text-sm font-semibold text-slate-900">How to add photos</h2>
+        <ol className="mt-3 grid gap-3 text-sm text-slate-600 sm:grid-cols-3">
+          <li>
+            <span className="font-semibold text-slate-900">1. New album.</span> Give it a name, like “Faculty Week 2026”.
+          </li>
+          <li>
+            <span className="font-semibold text-slate-900">2. Add photos.</span> Drag in as many as you like at once.
+          </li>
+          <li>
+            <span className="font-semibold text-slate-900">3. Publish.</span> The album appears on the Gallery page.
+          </li>
+        </ol>
+        <p className="mt-3 text-xs text-slate-500">To add photos to an album that already exists, open it below.</p>
+      </section>
+      {albums.length > 6 ? <AdminSearch placeholder="Search albums" /> : null}
+      {rows.length ? (
+        <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          {rows.map((album) => (
+            <li key={album.id}>
+              <Link
+                href={toAdminHref(`/admin/gallery/${album.id}`)}
+                className={`${card} group block overflow-hidden transition-transform hover:-translate-y-0.5`}
+              >
+                <div className="relative aspect-[16/10] bg-slate-100">
+                  {album.coverSrc ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={album.coverSrc} alt="" className="h-full w-full object-cover" loading="lazy" />
+                  ) : (
+                    <span className="flex h-full items-center justify-center px-6 text-center text-sm text-slate-400">
+                      {album.driveUrl || album.videoUrl ? "Links to Google Drive or a video" : "No photos yet"}
+                    </span>
+                  )}
+                  <span className="absolute right-3 top-3">
+                    <StatusBadge status={album.status} />
+                  </span>
+                </div>
+                <div className="px-5 py-4">
+                  <p className="font-semibold text-slate-900 group-hover:underline">{album.title}</p>
+                  <p className="mt-1 text-sm text-slate-500">
+                    {[
+                      `${album.photoCount} photo${album.photoCount === 1 ? "" : "s"}`,
+                      album.takenAt ? formatDate(album.takenAt) : null,
+                      album.driveUrl ? "Drive link" : null,
+                      album.videoUrl ? "Video link" : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                  <p className="mt-3 text-sm font-medium text-slate-900">
+                    {album.photoCount ? "Open to add or manage photos →" : "Open to add photos →"}
+                  </p>
+                </div>
               </Link>
-            ),
-          },
-          { header: "Album", cell: (row) => row.album ?? "—" },
-          { header: "Media", cell: (row) => (row.kind === "video" ? "Video" : "Image") },
-          {
-            header: "Source",
-            cell: (row) => (row.source?.type === "drive" ? "Google Drive" : row.source ? "Upload" : "Not set"),
-          },
-          { header: "Status", cell: (row) => <StatusBadge status={row.status} /> },
-        ]}
-      />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <section className={`${card} flex flex-col items-center gap-3 px-6 py-12 text-center`}>
+          <p className="text-base font-semibold text-slate-900">{q ? "No albums match that search." : "No albums yet"}</p>
+          {!q ? (
+            <>
+              <p className="max-w-sm text-sm text-slate-500">Start with the most recent programme. It takes about a minute.</p>
+              <ButtonLink href={toAdminHref("/admin/gallery/new")}>Create the first album</ButtonLink>
+            </>
+          ) : null}
+        </section>
+      )}
     </>
   );
 }

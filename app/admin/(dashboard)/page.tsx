@@ -11,7 +11,7 @@ export default async function AdminOverviewPage() {
     { label: "Announcements", href: "/admin/news", items: content.announcements },
     { label: "Blog posts", href: "/admin/blog", items: content.blogPosts },
     { label: "Events", href: "/admin/events", items: content.events },
-    { label: "Gallery items", href: "/admin/gallery", items: content.galleryItems },
+    { label: "Gallery albums", href: "/admin/gallery", items: content.galleryAlbums },
     { label: "Sponsors", href: "/admin/sponsors", items: content.sponsors },
     { label: "Past questions", href: "/admin/past-questions", items: content.pastQuestions },
   ];
