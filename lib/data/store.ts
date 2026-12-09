@@ -44,6 +44,7 @@ const SETTINGS = "settings";
 const PAGES = "infoPages";
 const COMMENTS = "newsComments";
 const ACTIVITY = "activity";
+const MIGRATIONS = "migrations";
 const SETTINGS_ID = "site";
 
 type SlugCollection = (typeof SLUG_COLLECTIONS)[keyof typeof SLUG_COLLECTIONS];
@@ -120,6 +121,33 @@ async function removeRetiredDemoRows() {
  * links were items of their own. On the first run with albums, group the photos into
  * albums by that name, and turn each Drive item into an album that links out.
  */
+/** Runs a data change once per database, recorded in a migrations collection, so admin edits made afterwards stick. */
+async function runOnce(id: string, change: () => Promise<void>) {
+  const migrations = (await getDb()).collection(MIGRATIONS);
+  if (await migrations.findOne({ id })) return;
+  await change();
+  await migrations.insertOne({ id, at: new Date().toISOString() });
+}
+
+/**
+ * The first drive was seeded as ERHRM's but is MSA's faculty-wide drive, and NUASA's Resource Bank
+ * arrived after seeding. Rows an admin has already changed are left alone.
+ */
+async function updateAcademicResourcesDecember2026() {
+  await runOnce("2026-12-academic-resources-general-and-nuasa", async () => {
+    const col = (await getDb()).collection(ID_COLLECTIONS.academicResources);
+    const general = source.academicResources.find((item) => item.id === "resources-erhrm-all");
+    if (general) {
+      await col.updateOne(
+        { id: general.id, association: "erhrmsa", title: "Academic Resources Drive" },
+        { $unset: { association: "" }, $set: { title: general.title, description: general.description } },
+      );
+    }
+    const nuasa = source.academicResources.find((item) => item.id === "resources-nuasa");
+    if (nuasa && !(await col.findOne({ id: nuasa.id }))) await col.insertOne({ ...nuasa });
+  });
+}
+
 async function moveGalleryIntoAlbums() {
   const db = await getDb();
   const albumsCol = db.collection(SLUG_COLLECTIONS.galleryAlbums);
@@ -214,6 +242,7 @@ async function prepareStore() {
   await seedIfEmpty(ID_COLLECTIONS.sponsors, source.sponsors);
   await seedIfEmpty(ID_COLLECTIONS.pastQuestions, source.pastQuestions);
   await seedIfEmpty(ID_COLLECTIONS.academicResources, source.academicResources);
+  await updateAcademicResourcesDecember2026();
   await seedIfEmpty(PAGES, source.infoPages);
 
   const settingsCol = db.collection(SETTINGS);

@@ -3,7 +3,8 @@ import { AboutMasthead } from "@/components/layout/about-masthead";
 import { Section } from "@/components/layout/container";
 import { Photo } from "@/components/ui/photo";
 import { EmptyState } from "@/components/ui/placeholder";
-import { getAssociations } from "@/lib/data/public";
+import Link from "next/link";
+import { getAcademicResources, getAssociations } from "@/lib/data/public";
 
 export const metadata: Metadata = { title: "Associations" };
 
@@ -16,14 +17,15 @@ function siteHost(url: string) {
 }
 
 export default async function AssociationsPage() {
-  const associations = await getAssociations();
+  const [associations, resources] = await Promise.all([getAssociations(), getAcademicResources()]);
+  const withResources = new Set(resources.map((item) => item.association).filter(Boolean));
 
   return (
     <>
       <AboutMasthead current="/associations" />
       <Section>
         <p className="mb-10 max-w-2xl text-muted-foreground">
-          The departmental associations that make up MSA. Where an association keeps its own site, the address is on the card.
+          The departmental associations that make up MSA. Where an association keeps its own site or shares study resources, the link is on the card.
         </p>
         {associations.length ? (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -59,6 +61,14 @@ export default async function AssociationsPage() {
                       >
                         {siteHost(association.website)}
                       </a>
+                    ) : null}
+                    {withResources.has(association.slug) ? (
+                      <Link
+                        href={`/past-questions#resources-${association.slug}`}
+                        className="mt-auto inline-flex w-fit items-center gap-1.5 pt-5 text-sm font-medium text-ink underline-offset-4 hover:underline"
+                      >
+                        Study resources <span aria-hidden>→</span>
+                      </Link>
                     ) : null}
                   </div>
                 </article>

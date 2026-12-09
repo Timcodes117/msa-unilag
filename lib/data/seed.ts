@@ -463,15 +463,14 @@ export const sponsors: Sponsor[] = [
 
 export const pastQuestions: PastQuestion[] = [];
 
-/** Department resource folders: ERHRM's by year (from the VP's desk), and whole-department folders. */
+/** The faculty-wide drive, ERHRM's folders by year (from the VP's desk), and each association's own drive. */
 export const academicResources: AcademicResource[] = [
   {
     id: "resources-erhrm-all",
-    title: "Academic Resources Drive",
-    association: "erhrmsa",
+    title: "MSA Academic Resources Drive",
     level: 0,
     url: "https://drive.google.com/drive/folders/1i1HrhOcMpivQyT4rSLlwyKGkll4NGE7r",
-    description: "Every year's folders in one place: course outlines, slides and other materials for both semesters.",
+    description: "Every department and year in one place: course outlines, slides and other materials for both semesters.",
     order: 0,
     status: "published",
   },
@@ -560,6 +559,16 @@ export const academicResources: AcademicResource[] = [
     level: 0,
     url: "https://drive.google.com/drive/folders/1wV_JNM_oLdczCfB1IT8f_X3S8SkYB2v_",
     description: "Taxation materials for the new CCMAS curriculum.",
+    order: 0,
+    status: "published",
+  },
+  {
+    id: "resources-nuasa",
+    title: "NUASA Academic Resource Bank",
+    association: "nuasa",
+    level: 0,
+    url: "https://drive.google.com/drive/folders/1qcIzt8h8BGlnK_sIO0s0rRpHndR9lomg",
+    description: "ICAN past questions, recall sheets and video resources, all in one place.",
     order: 0,
     status: "published",
   },
