@@ -28,6 +28,10 @@ export async function postNewsComment(
   formData: FormData,
 ): Promise<CommentActionState> {
   try {
+    // Hidden field people never see; bots that fill every input get a quiet no-op.
+    if (String(formData.get("website") ?? "").trim()) {
+      redirect(`/news/${slug}#comments`);
+    }
     const name = clean(String(formData.get("name") ?? ""), 40);
     const message = String(formData.get("message") ?? "")
       .replace(/\r\n/g, "\n")

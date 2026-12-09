@@ -5,26 +5,14 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { photos } from "@/lib/media";
 
-const programmes = [
-  {
-    href: "/events",
-    kicker: "Town Hall",
-    title: "Questions taken from the floor.",
-    text: "An open briefing on the session plan, Faculty Week, and student welfare.",
-  },
-  {
-    href: "/events/faculty-week-2026",
-    kicker: "Faculty Week",
-    title: "The week the departments share.",
-    text: "Academic, social, and sporting programmes for the faculty, 1–5 December 2026.",
-  },
-  {
-    href: "/events",
-    kicker: "Calendar",
-    title: "Departments and guests on one programme.",
-    text: "Everything the whole faculty can attend, in the order the dates are set.",
-  },
-];
+export type HomeProgramme = { href: string; kicker: string; title: string; text: string };
+
+const calendarProgramme: HomeProgramme = {
+  href: "/events",
+  kicker: "Calendar",
+  title: "Departments and guests on one programme.",
+  text: "Everything the whole faculty can attend, in the order the dates are set.",
+};
 
 const film = [
   { src: photos.partnership.src, alt: photos.partnership.alt },
@@ -107,7 +95,9 @@ function OverlapSurface({ className, children }: { className?: string; children:
   );
 }
 
-export function OverlapStack() {
+export function OverlapStack({ upcoming = [] }: { upcoming?: HomeProgramme[] }) {
+  const programmes = [...upcoming.slice(0, 2), calendarProgramme];
+
   const rootRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -246,8 +236,8 @@ export function OverlapStack() {
               </h2>
             </div>
             <ul className="mt-8 grid gap-5 sm:mt-12 sm:gap-10 lg:grid-cols-3 lg:gap-12">
-              {programmes.map((tool) => (
-                <li key={tool.href} className="overlap-piece">
+              {programmes.map((tool, index) => (
+                <li key={`${tool.href}-${index}`} className="overlap-piece">
                   <Link href={tool.href} className="group block border-t border-white/20 pt-4 lg:pt-6">
                     <span className="text-sm font-medium text-white/55 lg:text-base">{tool.kicker}</span>
                     <span className="mt-1.5 flex items-start gap-1.5 text-base font-medium leading-snug tracking-tight lg:mt-3 lg:text-2xl lg:font-semibold">

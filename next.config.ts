@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 function extraImageHosts() {
-  const hosts = new Set<string>(["images.unsplash.com", "res.cloudinary.com"]);
+  const hosts = new Set<string>(["res.cloudinary.com"]);
   for (const raw of [process.env.R2_PUBLIC_BASE_URL, process.env.NEXT_PUBLIC_SITE_URL]) {
     const value = raw?.trim();
     if (!value) continue;

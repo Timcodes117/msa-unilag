@@ -84,6 +84,7 @@ export const mainNav: NavGroup[] = [
 export const adminNav: NavLink[] = [
   { label: "Overview", href: "/admin" },
   { label: "News", href: "/admin/news" },
+  { label: "Comments", href: "/admin/comments" },
   { label: "Blog", href: "/admin/blog" },
   { label: "Events", href: "/admin/events" },
   { label: "Leadership", href: "/admin/leadership" },

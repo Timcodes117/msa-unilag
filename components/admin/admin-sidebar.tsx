@@ -17,6 +17,7 @@ function Icon({ d }: { d: string }) {
 const icons: Record<string, string> = {
   "/admin": "M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5Z",
   "/admin/news": "M5 5h14v14H5zM8 9h8M8 12h8M8 15h5",
+  "/admin/comments": "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
   "/admin/blog": "M6 4h9l3 3v13H6zM15 4v4h4",
   "/admin/events": "M7 3v3M17 3v3M4 8h16M5 5h14v15H5z",
   "/admin/leadership": "M12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM6 19a6 6 0 0 1 12 0",

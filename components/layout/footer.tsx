@@ -2,7 +2,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/layout/container";
 import { Logo } from "@/components/ui/logo";
+import { cacheLife } from "next/cache";
 import { getSettings } from "@/lib/data/public";
+
+async function currentYear() {
+  "use cache";
+  cacheLife("days");
+  return new Date().getFullYear();
+}
 
 const quickLinks = [
   { label: "Home", href: "/" },
@@ -79,7 +86,7 @@ export async function Footer() {
           </div>
         </div>
         <div className="mt-10 flex flex-col gap-3 border-t border-[#E8ECF1] pt-5 text-[13px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 MSA UNILAG. All rights reserved.</p>
+          <p>© {await currentYear()} MSA UNILAG. All rights reserved.</p>
           <div className="flex gap-4">
             <Link href="/constitution" className="hover:text-ink hover:underline">
               Constitution
