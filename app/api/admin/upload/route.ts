@@ -1,6 +1,9 @@
 import { isR2Configured, uploadR2Object } from "@/integrations/r2/upload";
 import { getAdminSession } from "@/lib/auth";
 
+/** Hosting platforms cap request bodies near 4.5 MB; refuse clearly before that. */
+const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
+
 const folders: Record<string, string> = {
   news: "msa/news",
   blog: "msa/blog",
@@ -35,6 +38,16 @@ export async function POST(request: Request) {
 
     if (!file || !(file instanceof File)) {
       return Response.json({ error: "A file is required" }, { status: 400 });
+    }
+
+    if (file.size > MAX_UPLOAD_BYTES) {
+      return Response.json(
+        {
+          error:
+            "This file is over 4 MB. Gallery photos are shrunk automatically; for other images, save a smaller copy. For videos, paste a YouTube or Google Drive link instead.",
+        },
+        { status: 413 },
+      );
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());

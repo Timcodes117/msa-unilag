@@ -18,13 +18,11 @@ import {
   deleteAdminAccountById,
   deleteAssociationById,
   deleteExecutiveById,
-  deleteGalleryItemById,
   deletePastQuestionById,
   deleteSponsorById,
   getAdminAccountById,
   getAssociationById,
   getExecutiveById,
-  getGalleryItemById,
   getInfoPageBySlug,
   getPastQuestionById,
   getSettingsRecord,
@@ -33,7 +31,6 @@ import {
   upsertAdminAccount,
   upsertAssociation,
   upsertExecutive,
-  upsertGalleryItem,
   upsertInfoPage,
   upsertPastQuestion,
   upsertSettings,
@@ -46,13 +43,10 @@ import type {
   AdminRole,
   Association,
   Executive,
-  GalleryItem,
-  GalleryKind,
   InfoPage,
   PastQuestion,
   SiteSettings,
   Sponsor,
-  Status,
 } from "@/lib/types";
 
 export type { ContentActionState };
@@ -208,49 +202,6 @@ export async function saveInfoPage(
   } catch (error) {
     return fail(error, "Could not save this page.");
   }
-}
-
-export async function saveGalleryItem(
-  _prev: ContentActionState,
-  formData: FormData,
-): Promise<ContentActionState> {
-  await requireAdmin();
-  try {
-    const intent = intentOf(formData);
-    const id = text(formData, "id") || newId();
-    const existing = text(formData, "id") ? await getGalleryItemById(id) : null;
-    const title = text(formData, "title");
-    requireName(title, "a title");
-    const kind = (text(formData, "kind") === "video" ? "video" : "image") as GalleryKind;
-    const sourceType = text(formData, "sourceType") === "drive" ? "drive" : "upload";
-    const url = text(formData, "mediaUrl") || text(formData, "imageSrc");
-    const status: Status = statusOf(intent);
-    if (intent === "publish" && !url) throw new Error("Add a file URL before publishing.");
-
-    const item: GalleryItem = {
-      id,
-      title,
-      album: text(formData, "album") || undefined,
-      kind,
-      source: url ? (sourceType === "drive" ? { type: "drive", url } : { type: "upload", src: url }) : existing?.source ?? null,
-      status,
-    };
-
-    await upsertGalleryItem(item);
-    await recordActivity(`${intent === "publish" ? "Published" : "Saved"} gallery item: ${item.title}`, "gallery");
-    updateTag("gallery");
-    redirect(toAdminHref(`/admin/gallery/${item.id}?saved=1`));
-  } catch (error) {
-    return fail(error, "Could not save this gallery item.");
-  }
-}
-
-export async function deleteGalleryItem(id: string) {
-  await requireAdmin();
-  await deleteGalleryItemById(id);
-  await recordActivity("Removed a gallery item", "gallery");
-  updateTag("gallery");
-  redirect(toAdminHref("/admin/gallery"));
 }
 
 export async function saveSponsor(

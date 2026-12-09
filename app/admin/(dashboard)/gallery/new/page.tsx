@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
 import { EditorHeader } from "@/components/admin/editor-field";
-import { GalleryForm } from "@/components/admin/gallery-form";
+import { AlbumDetailsForm } from "@/components/admin/gallery/album-details-form";
+import { AlbumSteps } from "@/components/admin/gallery/album-steps";
 import { requireAdmin } from "@/lib/auth";
 
-export const metadata: Metadata = { title: "Add gallery item" };
+export const metadata: Metadata = { title: "New album" };
 
-export default async function NewGalleryPage() {
+export default async function NewAlbumPage() {
   await requireAdmin();
   return (
     <>
-      <EditorHeader backHref="/admin/gallery" backLabel="Gallery" title="Add gallery item" status="draft" />
-      <GalleryForm />
+      <EditorHeader backHref="/admin/gallery" backLabel="All albums" title="New album" />
+      <AlbumSteps done={[false, false, false]} />
+      <AlbumDetailsForm />
     </>
   );
 }
