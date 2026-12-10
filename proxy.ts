@@ -36,6 +36,13 @@ function requireSession(
   return NextResponse.redirect(loginUrl);
 }
 
+/** The same request at an internal path, keeping its query (e.g. ?q= for admin search, ?saved=1). */
+function internalUrl(request: NextRequest, pathname: string) {
+  const url = request.nextUrl.clone();
+  url.pathname = pathname;
+  return url;
+}
+
 function legacyPathProxy(request: NextRequest, pathname: string) {
   const isAdminPage = pathname.startsWith("/admin") && !isAdminLoginPath(pathname);
   const isAdminApi = pathname.startsWith("/api/admin");
@@ -77,7 +84,7 @@ export function proxy(request: NextRequest) {
       if (hasSessionCookie(request)) {
         return NextResponse.redirect(new URL("/", request.url));
       }
-      return NextResponse.rewrite(new URL(`${ADMIN_INTERNAL_PREFIX}/login`, request.url));
+      return NextResponse.rewrite(internalUrl(request, `${ADMIN_INTERNAL_PREFIX}/login`));
     }
 
     if (isAdminLoginPath(pathname)) {
@@ -104,7 +111,7 @@ export function proxy(request: NextRequest) {
 
     const internalPath =
       pathname === "/" ? ADMIN_INTERNAL_PREFIX : `${ADMIN_INTERNAL_PREFIX}${pathname}`;
-    return NextResponse.rewrite(new URL(internalPath, request.url));
+    return NextResponse.rewrite(internalUrl(request, internalPath));
   }
 
   if (pathname.startsWith("/api/admin")) return notFound();
