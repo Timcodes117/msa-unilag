@@ -15,6 +15,8 @@ function createMongoClient(uri: string): MongoClient {
   return new MongoClient(uri, {
     serverSelectionTimeoutMS: 10_000,
     connectTimeoutMS: 10_000,
+    // Leave optional fields out instead of saving them as null: forms and pages expect "missing", not null.
+    ignoreUndefined: true,
   });
 }
 

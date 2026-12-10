@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminSearch } from "@/components/admin/admin-search";
-import { AdminPageHeader, AdminTable, NotConnectedNotice, StatusBadge } from "@/components/admin/admin-ui";
+import { AdminPageHeader, AdminTable, NotConnectedNotice, StatusBadge, rowLinkClass } from "@/components/admin/admin-ui";
+import { deletePastQuestion } from "@/app/admin/catalog-actions";
 import { getAdminContent } from "@/lib/data/admin";
 import { matchesQuery } from "@/lib/utils";
 import { toAdminHref } from "@/lib/urls";
@@ -33,11 +34,16 @@ export default async function AdminPastQuestionsPage({
       <AdminSearch placeholder="Search course code or title" />
       <AdminTable
         rows={rows}
+        actions={(row) => ({
+          editHref: toAdminHref(`/admin/past-questions/${row.id}`),
+          deleteAction: deletePastQuestion.bind(null, row.id),
+          deleteLabel: "this past question",
+        })}
         columns={[
           {
             header: "Course",
             cell: (row) => (
-              <Link href={toAdminHref(`/admin/past-questions/${row.id}`)} className="font-medium text-slate-900 hover:underline">
+              <Link href={toAdminHref(`/admin/past-questions/${row.id}`)} className={rowLinkClass}>
                 {row.courseCode} {row.courseTitle}
               </Link>
             ),

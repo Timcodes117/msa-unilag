@@ -13,14 +13,15 @@ export function LinksField({
   labelName = "linkLabel",
   hrefName = "linkHref",
 }: {
-  defaultLinks?: LinkRow[];
+  /** Rows saved before may be null in the database. */
+  defaultLinks?: LinkRow[] | null;
   heading?: string;
   emptyHint?: string;
   addLabel?: string;
   labelName?: string;
   hrefName?: string;
 }) {
-  const [rows, setRows] = useState<LinkRow[]>(defaultLinks.length ? defaultLinks : []);
+  const [rows, setRows] = useState<LinkRow[]>(defaultLinks ?? []);
 
   function update(index: number, key: keyof LinkRow, value: string) {
     setRows((current) => current.map((row, i) => (i === index ? { ...row, [key]: value } : row)));

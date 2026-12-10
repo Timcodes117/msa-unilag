@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminSearch } from "@/components/admin/admin-search";
-import { AdminPageHeader, AdminTable, NotConnectedNotice, StatusBadge } from "@/components/admin/admin-ui";
+import { AdminPageHeader, AdminTable, NotConnectedNotice, StatusBadge, rowLinkClass } from "@/components/admin/admin-ui";
+import { deleteEvent } from "@/app/admin/content-actions";
 import { getAdminContent } from "@/lib/data/admin";
 import { formatEventDate, matchesQuery } from "@/lib/utils";
 import { toAdminHref } from "@/lib/urls";
@@ -22,11 +23,16 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
       <AdminSearch placeholder="Search events" />
       <AdminTable
         rows={rows}
+        actions={(row) => ({
+          editHref: toAdminHref(`/admin/events/${row.id}`),
+          deleteAction: deleteEvent.bind(null, row.id),
+          deleteLabel: "this event",
+        })}
         columns={[
           {
             header: "Title",
             cell: (row) => (
-              <Link href={toAdminHref(`/admin/events/${row.id}`)} className="font-medium text-slate-900 hover:underline">
+              <Link href={toAdminHref(`/admin/events/${row.id}`)} className={rowLinkClass}>
                 {row.title}
               </Link>
             ),

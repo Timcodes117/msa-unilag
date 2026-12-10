@@ -5,6 +5,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { getSetupStatus, missingSettings, type SetupArea } from "@/lib/setup-status";
 import type { Status } from "@/lib/types";
 import { toAdminHref } from "@/lib/urls";
+import { RowActions, type RowActionsProps } from "./row-actions";
 
 export function AdminPageHeader({
   title,
@@ -47,15 +48,23 @@ export function StatusBadge({ status }: { status: Status }) {
 
 export type Column<T> = { header: string; cell: (row: T) => ReactNode };
 
+/** Style for the link that opens a row: highlighted and underlined, so it reads as clickable. */
+export const rowLinkClass =
+  "-mx-1.5 rounded-md bg-blue-50/80 px-1.5 py-0.5 font-medium text-blue-800 underline decoration-blue-300 decoration-2 underline-offset-4 transition-colors hover:bg-blue-100 hover:decoration-blue-700 focus-visible:outline-2 focus-visible:outline-blue-600";
+
 export function AdminTable<T extends { id: string }>({
   rows,
   columns,
+  actions,
 }: {
   rows: T[];
   columns: Column<T>[];
+  /** Edit and Delete buttons at the end of each row. */
+  actions?: (row: T) => RowActionsProps;
 }) {
+  const span = columns.length + (actions ? 1 : 0);
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+    <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
       <table className="w-full text-left text-sm">
         <thead>
           <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
@@ -64,22 +73,38 @@ export function AdminTable<T extends { id: string }>({
                 {column.header}
               </th>
             ))}
+            {actions ? (
+              <th className="hidden px-6 py-4 text-right md:table-cell">
+                <span className="sr-only">Actions</span>
+              </th>
+            ) : null}
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100">
           {rows.length ? (
             rows.map((row) => (
-              <tr key={row.id}>
-                {columns.map((column) => (
+              <tr key={row.id} className="transition-colors hover:bg-slate-50/80">
+                {columns.map((column, index) => (
                   <td key={column.header} className="px-6 py-4 text-slate-700">
                     {column.cell(row)}
+                    {/* On phones the buttons sit under the title, where they can be reached without scrolling sideways. */}
+                    {actions && index === 0 ? (
+                      <div className="mt-3 md:hidden">
+                        <RowActions {...actions(row)} align="start" />
+                      </div>
+                    ) : null}
                   </td>
                 ))}
+                {actions ? (
+                  <td className="hidden whitespace-nowrap px-6 py-3 text-right md:table-cell">
+                    <RowActions {...actions(row)} />
+                  </td>
+                ) : null}
               </tr>
             ))
           ) : (
             <tr>
-              <td colSpan={columns.length} className="px-6 py-10 text-center text-slate-500">
+              <td colSpan={span} className="px-6 py-10 text-center text-slate-500">
                 Nothing here yet.
               </td>
             </tr>

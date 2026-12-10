@@ -18,7 +18,7 @@ import {
 } from "@/lib/data/store";
 import { slugify } from "@/lib/slug";
 import type { GalleryAlbum, GalleryItem } from "@/lib/types";
-import { toAdminHref } from "@/lib/urls";
+import { adminRedirectPath } from "@/lib/urls";
 
 function optionalLink(value: string, label: string) {
   if (!value) return undefined;
@@ -72,7 +72,7 @@ export async function saveAlbumDetails(_prev: ContentActionState, formData: Form
     await upsertGalleryAlbum(album);
     await recordActivity(`${existing ? "Updated" : "Created"} album: ${album.title}`, "gallery");
     updateTag("gallery");
-    redirect(toAdminHref(existing ? `/admin/gallery/${id}?saved=1` : `/admin/gallery/${id}?created=1#photos`));
+    redirect(adminRedirectPath(existing ? `/admin/gallery/${id}?saved=1` : `/admin/gallery/${id}?created=1#photos`));
   } catch (error) {
     return fail(error, "Could not save this album.");
   }
@@ -171,5 +171,5 @@ export async function deleteAlbum(albumId: string) {
   await deleteGalleryAlbumById(albumId);
   await recordActivity(`Deleted album: ${album.title}`, "gallery");
   updateTag("gallery");
-  redirect(toAdminHref("/admin/gallery"));
+  redirect(adminRedirectPath("/admin/gallery"));
 }

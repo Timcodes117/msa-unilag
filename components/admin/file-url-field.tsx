@@ -16,14 +16,14 @@ export function FileUrlField({
 }: {
   name?: string;
   label?: string;
-  defaultUrl?: string;
+  defaultUrl?: string | null;
   hint?: string;
   purpose?: "constitution" | "gallery";
   accept?: string;
   allowUpload?: boolean;
   placeholder?: string;
 }) {
-  const [url, setUrl] = useState(defaultUrl);
+  const [url, setUrl] = useState(defaultUrl ?? "");
   const [error, setError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
 

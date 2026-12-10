@@ -24,9 +24,34 @@ function useCrumbs() {
   return crumbs;
 }
 
-export function AdminShell({ children, signedInAs }: { children: React.ReactNode; signedInAs?: string }) {
+/**
+ * After a save, the admin lands on the internal /admin/… address (see adminRedirectPath).
+ * On the admin subdomain, show the short address instead, e.g. /news/<id> rather than /admin/news/<id>.
+ */
+function useShortAdminAddress(enabled: boolean) {
+  const pathname = usePathname();
+  useEffect(() => {
+    if (!enabled) return;
+    const { pathname: current, search, hash } = window.location;
+    if (current !== "/admin" && !current.startsWith("/admin/")) return;
+    const short = current.slice("/admin".length) || "/";
+    window.history.replaceState(window.history.state, "", `${short}${search}${hash}`);
+  }, [enabled, pathname]);
+}
+
+export function AdminShell({
+  children,
+  signedInAs,
+  shortAddresses = false,
+}: {
+  children: React.ReactNode;
+  signedInAs?: string;
+  /** The admin has its own subdomain, where /news means /admin/news. */
+  shortAddresses?: boolean;
+}) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const crumbs = useCrumbs();
+  useShortAdminAddress(shortAddresses);
 
   useEffect(() => {
     if (!mobileNavOpen) return;

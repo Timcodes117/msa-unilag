@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminSearch } from "@/components/admin/admin-search";
-import { AdminPageHeader, AdminTable, NotConnectedNotice, StatusBadge } from "@/components/admin/admin-ui";
+import { AdminPageHeader, AdminTable, NotConnectedNotice, StatusBadge, rowLinkClass } from "@/components/admin/admin-ui";
+import { deleteBlogPost } from "@/app/admin/content-actions";
 import { getAdminContent } from "@/lib/data/admin";
 import { formatDate, matchesQuery } from "@/lib/utils";
 import { toAdminHref } from "@/lib/urls";
@@ -22,11 +23,16 @@ export default async function AdminBlogPage({ searchParams }: { searchParams: Pr
       <AdminSearch placeholder="Search posts" />
       <AdminTable
         rows={rows}
+        actions={(row) => ({
+          editHref: toAdminHref(`/admin/blog/${row.id}`),
+          deleteAction: deleteBlogPost.bind(null, row.id),
+          deleteLabel: "this post",
+        })}
         columns={[
           {
             header: "Title",
             cell: (row) => (
-              <Link href={toAdminHref(`/admin/blog/${row.id}`)} className="font-medium text-slate-900 hover:underline">
+              <Link href={toAdminHref(`/admin/blog/${row.id}`)} className={rowLinkClass}>
                 {row.title}
               </Link>
             ),

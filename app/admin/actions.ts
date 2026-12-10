@@ -25,7 +25,7 @@ import {
 import { hostsConfigured } from "@/lib/hosts";
 import { SESSION_COOKIE, SESSION_MAX_AGE_SECONDS } from "@/lib/session-cookie";
 import { site } from "@/lib/site";
-import { adminHomeHref, adminLoginHref } from "@/lib/urls";
+import { adminRedirectPath } from "@/lib/urls";
 
 export type LoginState = { error: string | null };
 
@@ -65,7 +65,7 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
 
   await startSession();
   await recordActivity("Signed in with the emergency password", "sign-in", "Shared password");
-  redirect(adminHomeHref());
+  redirect(adminRedirectPath("/admin"));
 }
 
 function codeEmail(name: string, code: string) {
@@ -190,10 +190,10 @@ async function verifySignInCode(_prev: CodeState, formData: FormData): Promise<C
 
   await startSession(account.id);
   await recordActivity("Signed in with an email code", "sign-in", account.name);
-  redirect(adminHomeHref());
+  redirect(adminRedirectPath("/admin"));
 }
 
 export async function logout() {
   (await cookies()).delete(SESSION_COOKIE);
-  redirect(adminLoginHref());
+  redirect(adminRedirectPath("/admin/login"));
 }

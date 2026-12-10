@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminSearch } from "@/components/admin/admin-search";
-import { AdminPageHeader, AdminTable, NotConnectedNotice } from "@/components/admin/admin-ui";
+import { AdminPageHeader, AdminTable, NotConnectedNotice, rowLinkClass } from "@/components/admin/admin-ui";
+import { deleteAssociation } from "@/app/admin/catalog-actions";
 import { getAdminContent } from "@/lib/data/admin";
 import { matchesQuery } from "@/lib/utils";
 import { toAdminHref } from "@/lib/urls";
@@ -31,11 +32,16 @@ export default async function AdminAssociationsPage({
       <AdminSearch placeholder="Search associations" />
       <AdminTable
         rows={rows}
+        actions={(row) => ({
+          editHref: toAdminHref(`/admin/associations/${row.id}`),
+          deleteAction: deleteAssociation.bind(null, row.id),
+          deleteLabel: "this association",
+        })}
         columns={[
           {
             header: "Name",
             cell: (row) => (
-              <Link href={toAdminHref(`/admin/associations/${row.id}`)} className="font-medium text-slate-900 hover:underline">
+              <Link href={toAdminHref(`/admin/associations/${row.id}`)} className={rowLinkClass}>
                 {row.name}
               </Link>
             ),
