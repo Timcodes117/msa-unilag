@@ -187,18 +187,22 @@ async function moveAcademicResourcesToFacultyDrive() {
 
 /**
  * The site's first build seeded the faculty card as "resources-all", an id the update above does not
- * know, so live data kept pointing it at the old drive (now BSA's). Leaves it alone if an admin changed its link.
+ * know, so live data kept pointing it at the old drive (now BSA's). Leaves it alone if an admin changed its link,
+ * and adds the old drive as BSA's department card.
  */
 async function pointFirstFacultyCardAtFacultyDrive() {
-  await runOnce("2026-12-academic-resources-faculty-drive-first-card", async () => {
+  await runOnce("2026-12-academic-resources-first-card-and-bsa", async () => {
+    const col = (await getDb()).collection(ID_COLLECTIONS.academicResources);
     const general = source.academicResources.find((item) => item.id === "resources-erhrm-all");
-    if (!general) return;
-    await (await getDb())
-      .collection(ID_COLLECTIONS.academicResources)
-      .updateOne(
+    if (general) {
+      await col.updateOne(
         { id: "resources-all", url: OLD_RESOURCE_URLS["resources-erhrm-all"] },
         { $set: { url: general.url, title: general.title, description: general.description } },
       );
+    }
+    // That old drive is BSA's own, so it becomes BSA's department card.
+    const bsa = source.academicResources.find((item) => item.id === "resources-bsa");
+    if (bsa && !(await col.findOne({ id: bsa.id }))) await col.insertOne({ ...bsa });
   });
 }
 

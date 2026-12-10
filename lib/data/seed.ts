@@ -757,6 +757,16 @@ export const academicResources: AcademicResource[] = [
     status: "published",
   },
   {
+    id: "resources-bsa",
+    title: "BSA resource folder",
+    association: "bsa",
+    level: 0,
+    url: "https://drive.google.com/drive/folders/1i1HrhOcMpivQyT4rSLlwyKGkll4NGE7r",
+    description: "CCMAS and ARB materials for every year.",
+    order: 0,
+    status: "published",
+  },
+  {
     id: "resources-taxation-ccmas",
     title: "CCMAS Taxation",
     association: "antas",
