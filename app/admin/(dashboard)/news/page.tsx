@@ -4,6 +4,7 @@ import { AdminSearch } from "@/components/admin/admin-search";
 import { AdminPageHeader, AdminTable, NotConnectedNotice, StatusBadge, rowLinkClass } from "@/components/admin/admin-ui";
 import { deleteAnnouncement } from "@/app/admin/content-actions";
 import { getAdminContent } from "@/lib/data/admin";
+import { getNewsLikeCounts } from "@/lib/data/public";
 import { formatDate, matchesQuery } from "@/lib/utils";
 import { toAdminHref } from "@/lib/urls";
 
@@ -13,7 +14,7 @@ export const instant = false;
 export const metadata: Metadata = { title: "News" };
 
 export default async function AdminNewsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const [{ announcements }, { q = "" }] = await Promise.all([getAdminContent(), searchParams]);
+  const [{ announcements }, { q = "" }, likes] = await Promise.all([getAdminContent(), searchParams, getNewsLikeCounts()]);
   const rows = announcements.filter((row) => matchesQuery(q, row.title, row.summary, row.slug));
 
   return (
@@ -43,6 +44,7 @@ export default async function AdminNewsPage({ searchParams }: { searchParams: Pr
           },
           { header: "Date", cell: (row) => formatDate(row.publishedAt) },
           { header: "Pinned", cell: (row) => (row.pinned ? "Yes" : "") },
+          { header: "Likes", cell: (row) => likes[row.slug] ?? 0 },
           { header: "Status", cell: (row) => <StatusBadge status={row.status} /> },
         ]}
       />

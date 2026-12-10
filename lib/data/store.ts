@@ -47,6 +47,8 @@ const ACTIVITY = "activity";
 const MIGRATIONS = "migrations";
 const SIGN_IN_CODES = "adminSignInCodes";
 const SIGN_IN_LOG = "adminSignInLog";
+const LIKES = "newsLikes";
+const LIKE_LOG = "newsLikeLog";
 const SETTINGS_ID = "site";
 
 type SlugCollection = (typeof SLUG_COLLECTIONS)[keyof typeof SLUG_COLLECTIONS];
@@ -236,6 +238,9 @@ async function prepareStore() {
     { key: { parentId: 1 } },
   ]);
   await ensureIndexes(ACTIVITY, [{ key: { at: -1 } }, { key: { id: 1 }, unique: true }]);
+  // One like per browser per notice.
+  await ensureIndexes(LIKES, [{ key: { slug: 1, visitor: 1 }, unique: true }, { key: { slug: 1 } }]);
+  await ensureIndexes(LIKE_LOG, [{ key: { source: 1, at: -1 } }]);
   await ensureIndexes(SIGN_IN_CODES, [{ key: { email: 1, createdAt: -1 } }]);
   await ensureIndexes(SIGN_IN_LOG, [{ key: { email: 1, at: -1 } }, { key: { at: -1 } }]);
   // Old codes and log entries are also cleared on each request; these let Atlas tidy up on its own.
@@ -671,6 +676,43 @@ export async function countNewsCommentsBySlug() {
     .aggregate<{ _id: string; count: number }>([{ $group: { _id: "$slug", count: { $sum: 1 } } }])
     .toArray();
   return Object.fromEntries(groups.map((group) => [group._id, group.count]));
+}
+
+/** Likes per notice slug. */
+export async function countNewsLikesBySlug() {
+  if (!isMongoConfigured()) return {} as Record<string, number>;
+  await ensureReady();
+  const groups = await (await getDb())
+    .collection(LIKES)
+    .aggregate<{ _id: string; count: number }>([{ $group: { _id: "$slug", count: { $sum: 1 } } }])
+    .toArray();
+  return Object.fromEntries(groups.map((group) => [group._id, group.count]));
+}
+
+/**
+ * Likes or unlikes a notice for one browser, and returns the notice's new count.
+ * Setting the same state twice changes nothing, so a double tap can't count twice.
+ */
+export async function setNewsLike(slug: string, visitor: string, liked: boolean) {
+  if (!isMongoConfigured()) throw new Error("Likes cannot be saved until the database is connected.");
+  await ensureReady();
+  const col = (await getDb()).collection(LIKES);
+  if (liked) {
+    await col.updateOne({ slug, visitor }, { $setOnInsert: { slug, visitor, at: new Date() } }, { upsert: true });
+  } else {
+    await col.deleteOne({ slug, visitor });
+  }
+  return col.countDocuments({ slug });
+}
+
+/** Records a like or unlike from a connection and returns how many it made in the last 10 minutes. */
+export async function logNewsLike(source: string) {
+  await ensureReady();
+  const log = (await getDb()).collection(LIKE_LOG);
+  const now = Date.now();
+  await log.deleteMany({ at: { $lt: new Date(now - 24 * 60 * 60 * 1000) } });
+  await log.insertOne({ source, at: new Date(now) });
+  return log.countDocuments({ source, at: { $gte: new Date(now - 10 * 60 * 1000) } });
 }
 
 export async function insertNewsComment(comment: NewsComment) {

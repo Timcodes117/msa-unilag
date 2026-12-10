@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { previewMetadata } from "@/lib/preview";
 import { NewsFeed, type BlogSlide, type FeedPost, type SideAccount, type SideFeature } from "@/components/news/social-feed";
-import { getAnnouncements, getAssociations, getBlogPosts, getEvents, getNewsCommentCounts } from "@/lib/data/public";
+import { getAnnouncements, getAssociations, getBlogPosts, getEvents, getNewsCommentCounts, getNewsLikeCounts } from "@/lib/data/public";
 
 export const metadata: Metadata = previewMetadata({
   title: "News & Announcements",
@@ -11,7 +11,7 @@ export const metadata: Metadata = previewMetadata({
 
 export default async function NewsPage() {
   const announcements = await getAnnouncements();
-  const commentCounts = await getNewsCommentCounts();
+  const [commentCounts, likeCounts] = await Promise.all([getNewsCommentCounts(), getNewsLikeCounts()]);
   const posts: FeedPost[] = [
     ...announcements.filter((item) => item.pinned),
     ...announcements.filter((item) => !item.pinned),
@@ -27,6 +27,7 @@ export default async function NewsPage() {
       : undefined,
     links: item.links,
     commentCount: commentCounts[item.slug] ?? 0,
+    likeCount: likeCounts[item.slug] ?? 0,
   }));
 
   const blog: BlogSlide[] = (await getBlogPosts()).slice(0, 6).map((post) => ({

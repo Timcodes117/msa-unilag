@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useActionState, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useActionState, useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition, type ReactNode } from "react";
 import { postNewsComment, type CommentActionState } from "@/app/(public)/news/comment-actions";
+import { likeNotice } from "@/app/(public)/news/like-actions";
 import type { NewsComment } from "@/lib/types";
 import { fieldClass, formatDate, initials, textareaClass } from "@/lib/utils";
 
@@ -17,6 +18,7 @@ export type FeedPost = {
   image?: { src: string; alt: string; contain?: boolean };
   links?: { label: string; href: string }[];
   commentCount?: number;
+  likeCount?: number;
 };
 
 export type BlogSlide = {
@@ -93,14 +95,116 @@ function Glyph({ d }: { d: string }) {
   );
 }
 
+/* Which notices this browser has liked, kept on the device so the heart shows filled on return visits. */
+const LIKED_KEY = "msa-liked-notices";
+const LIKED_EVENT = "msa-liked-change";
+
+function subscribeToLikes(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  window.addEventListener(LIKED_EVENT, onChange);
+  return () => {
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener(LIKED_EVENT, onChange);
+  };
+}
+
+function readLikedRaw() {
+  return window.localStorage.getItem(LIKED_KEY) ?? "[]";
+}
+
+function parseLiked(raw: string): string[] {
+  try {
+    const value: unknown = JSON.parse(raw);
+    return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function rememberLiked(slug: string, liked: boolean) {
+  const current = new Set(parseLiked(readLikedRaw()));
+  if (liked) current.add(slug);
+  else current.delete(slug);
+  window.localStorage.setItem(LIKED_KEY, JSON.stringify([...current].slice(-500)));
+  window.dispatchEvent(new Event(LIKED_EVENT));
+}
+
+const heart =
+  "M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z";
+
+/** A like saved on the server: one per browser per notice, shown to everyone. */
+function LikeButton({ slug, initialCount }: { slug: string; initialCount: number }) {
+  const likedRaw = useSyncExternalStore(subscribeToLikes, readLikedRaw, () => "[]");
+  const storedLiked = useMemo(() => parseLiked(likedRaw).includes(slug), [likedRaw, slug]);
+  const [shown, setShown] = useState<{ liked: boolean; count: number } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  const liked = shown?.liked ?? storedLiked;
+  const count = shown?.count ?? Math.max(initialCount, storedLiked ? 1 : 0);
+
+  function toggle() {
+    if (pending) return;
+    const next = !liked;
+    const before = { liked, count };
+    // Show the change at once; the saved count replaces it when the server answers.
+    setShown({ liked: next, count: Math.max(0, count + (next ? 1 : -1)) });
+    setError(null);
+    startTransition(async () => {
+      const result = await likeNotice(slug, next).catch(() => ({ error: "Your like couldn’t be saved. Try again." }));
+      if ("error" in result) {
+        setShown(before);
+        setError(result.error);
+        return;
+      }
+      rememberLiked(slug, result.liked);
+      setShown({ liked: result.liked, count: result.count });
+    });
+  }
+
+  const label = count === 0 ? "Like" : count === 1 ? "1 like" : `${count} likes`;
+  return (
+    <span className="inline-flex flex-col items-start">
+      <button
+        type="button"
+        onClick={toggle}
+        aria-pressed={liked}
+        aria-label={liked ? `Unlike this notice (${label})` : `Like this notice (${label})`}
+        className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors ${
+          liked ? "bg-[#FDECEF] text-[#C8264B]" : "bg-[#F2F4F5] text-[#576F76] hover:bg-[#E4E7E9]"
+        }`}
+      >
+        <svg
+          viewBox="0 0 24 24"
+          className={`size-4 transition-transform ${liked ? "scale-110" : ""}`}
+          fill={liked ? "currentColor" : "none"}
+          stroke="currentColor"
+          strokeWidth="1.8"
+          aria-hidden
+        >
+          <path d={heart} strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        <span>{label}</span>
+      </button>
+      {error ? (
+        <span role="status" className="mt-1 text-[11px] text-[#C8264B]">
+          {error}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
 function PostActions({
   slug,
   replyCount,
   replyHref,
+  likeCount = 0,
 }: {
   slug: string;
   replyCount: number;
   replyHref?: string;
+  likeCount?: number;
 }) {
   const [shared, setShared] = useState(false);
 
@@ -125,7 +229,8 @@ function PostActions({
 
   return (
     <footer className="mt-3">
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-start gap-2">
+        <LikeButton slug={slug} initialCount={likeCount} />
         <IconButton
           label={replyCount === 0 ? "Comment" : replyCount === 1 ? "1 comment" : `${replyCount} comments`}
           href={replyHref ?? "#comments"}
@@ -298,7 +403,12 @@ export function NewsFeed({
                     </span>
                   ) : null}
                 </Link>
-                <PostActions slug={post.slug} replyCount={post.commentCount ?? 0} replyHref={`/news/${post.slug}#comments`} />
+                <PostActions
+                  slug={post.slug}
+                  replyCount={post.commentCount ?? 0}
+                  replyHref={`/news/${post.slug}#comments`}
+                  likeCount={post.likeCount ?? 0}
+                />
               </article>
             ))
           ) : (
@@ -590,7 +700,7 @@ export function NewsThread({ post, comments }: { post: FeedPost; comments: NewsC
             ))}
           </p>
         ) : null}
-        <PostActions slug={post.slug} replyCount={comments.length} />
+        <PostActions slug={post.slug} replyCount={comments.length} likeCount={post.likeCount ?? 0} />
       </article>
 
       <section id="comments" className="mt-8">

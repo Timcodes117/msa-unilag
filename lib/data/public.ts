@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import {
   countNewsCommentsBySlug,
+  countNewsLikesBySlug,
   getSettingsRecord,
   listAnnouncements,
   listAssociations,
@@ -49,6 +50,12 @@ export async function getNewsCommentCounts() {
   "use cache";
   cacheTag("comments");
   return countNewsCommentsBySlug();
+}
+
+export async function getNewsLikeCounts() {
+  "use cache";
+  cacheTag("likes");
+  return countNewsLikesBySlug();
 }
 
 export async function getBlogPosts() {
