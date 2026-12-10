@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminSearch } from "@/components/admin/admin-search";
-import { AdminPageHeader, AdminTable, NotConnectedNotice, StatusBadge } from "@/components/admin/admin-ui";
+import { AdminPageHeader, AdminTable, NotConnectedNotice, StatusBadge, rowLinkClass } from "@/components/admin/admin-ui";
+import { deleteAcademicResource } from "@/app/admin/catalog-actions";
 import { getAdminAcademicResources, getAdminContent } from "@/lib/data/admin";
 import { resourceLevelLabel } from "@/lib/resources";
 import { matchesQuery } from "@/lib/utils";
@@ -35,11 +36,16 @@ export default async function AdminResourcesPage({ searchParams }: { searchParam
       <AdminSearch placeholder="Search resources" />
       <AdminTable
         rows={rows}
+        actions={(row) => ({
+          editHref: toAdminHref(`/admin/resources/${row.id}`),
+          deleteAction: deleteAcademicResource.bind(null, row.id),
+          deleteLabel: "this resource",
+        })}
         columns={[
           {
             header: "Title",
             cell: (row) => (
-              <Link href={toAdminHref(`/admin/resources/${row.id}`)} className="font-medium text-slate-900 hover:underline">
+              <Link href={toAdminHref(`/admin/resources/${row.id}`)} className={rowLinkClass}>
                 {row.title}
               </Link>
             ),

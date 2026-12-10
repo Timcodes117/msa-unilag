@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminSearch } from "@/components/admin/admin-search";
-import { AdminPageHeader, AdminTable, NotConnectedNotice } from "@/components/admin/admin-ui";
+import { AdminPageHeader, AdminTable, NotConnectedNotice, rowLinkClass } from "@/components/admin/admin-ui";
 import { Badge } from "@/components/ui/badge";
+import { deleteAdminAccount } from "@/app/admin/catalog-actions";
 import { getAdminContent } from "@/lib/data/admin";
 import { requireAdmin } from "@/lib/auth";
 import { matchesQuery } from "@/lib/utils";
@@ -46,11 +47,16 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
       <AdminSearch placeholder="Search administrators" />
       <AdminTable
         rows={rows}
+        actions={(row) => ({
+          editHref: toAdminHref(`/admin/users/${row.id}`),
+          deleteAction: session.kind === "account" && session.accountId === row.id ? undefined : deleteAdminAccount.bind(null, row.id),
+          deleteLabel: "this administrator",
+        })}
         columns={[
           {
             header: "Name",
             cell: (row) => (
-              <Link href={toAdminHref(`/admin/users/${row.id}`)} className="font-medium text-slate-900 hover:underline">
+              <Link href={toAdminHref(`/admin/users/${row.id}`)} className={rowLinkClass}>
                 {row.name}
               </Link>
             ),

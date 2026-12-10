@@ -65,7 +65,7 @@ export default async function AdminGalleryPage({ searchParams }: { searchParams:
                   </span>
                 </div>
                 <div className="px-5 py-4">
-                  <p className="font-semibold text-slate-900 group-hover:underline">{album.title}</p>
+                  <p className="font-semibold text-blue-800 underline decoration-blue-300 decoration-2 underline-offset-4 group-hover:decoration-blue-700">{album.title}</p>
                   <p className="mt-1 text-sm text-slate-500">
                     {[
                       `${album.photoCount} photo${album.photoCount === 1 ? "" : "s"}`,

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminSearch } from "@/components/admin/admin-search";
-import { AdminPageHeader, AdminTable, NotConnectedNotice } from "@/components/admin/admin-ui";
+import { AdminPageHeader, AdminTable, NotConnectedNotice, rowLinkClass } from "@/components/admin/admin-ui";
 import { currentLevel } from "@/lib/academic";
+import { deleteExecutive } from "@/app/admin/catalog-actions";
 import { getAdminContent } from "@/lib/data/admin";
 import { matchesQuery } from "@/lib/utils";
 import { toAdminHref } from "@/lib/urls";
@@ -32,12 +33,17 @@ export default async function AdminLeadershipPage({
       <AdminSearch placeholder="Search executives" />
       <AdminTable
         rows={rows}
+        actions={(row) => ({
+          editHref: toAdminHref(`/admin/leadership/${row.id}`),
+          deleteAction: deleteExecutive.bind(null, row.id),
+          deleteLabel: "this executive",
+        })}
         columns={[
           { header: "Order", cell: (row) => row.order },
           {
             header: "Position",
             cell: (row) => (
-              <Link href={toAdminHref(`/admin/leadership/${row.id}`)} className="font-medium text-slate-900 hover:underline">
+              <Link href={toAdminHref(`/admin/leadership/${row.id}`)} className={rowLinkClass}>
                 {row.position}
               </Link>
             ),

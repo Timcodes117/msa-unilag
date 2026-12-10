@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { deleteNewsComment } from "@/app/admin/comment-actions";
 import { AdminSearch } from "@/components/admin/admin-search";
-import { AdminPageHeader, AdminTable, NotConnectedNotice } from "@/components/admin/admin-ui";
+import { AdminPageHeader, AdminTable, NotConnectedNotice, rowLinkClass } from "@/components/admin/admin-ui";
 import { DeleteCommentButton } from "@/components/admin/delete-comment-button";
 import { getAdminComments } from "@/lib/data/admin";
 import { formatDate, matchesQuery } from "@/lib/utils";
@@ -44,7 +44,7 @@ export default async function AdminCommentsPage({ searchParams }: { searchParams
                 href={toPublicHref(`/news/${row.slug}#comments`)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-slate-700 hover:underline"
+                className={rowLinkClass}
               >
                 {row.noticeTitle ?? `${row.slug} (removed)`}
               </a>

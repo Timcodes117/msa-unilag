@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AdminPageHeader, AdminTable, NotConnectedNotice } from "@/components/admin/admin-ui";
+import { AdminPageHeader, AdminTable, NotConnectedNotice, rowLinkClass } from "@/components/admin/admin-ui";
 import { Badge } from "@/components/ui/badge";
 import { getAdminContent } from "@/lib/data/admin";
 import { formatDate } from "@/lib/utils";
@@ -20,11 +20,12 @@ export default async function AdminInfoPagesPage() {
       <NotConnectedNotice />
       <AdminTable
         rows={infoPages.map((page) => ({ ...page, id: page.slug }))}
+        actions={(row) => ({ editHref: toAdminHref(`/admin/pages/${row.slug}`) })}
         columns={[
           {
             header: "Page",
             cell: (row) => (
-              <Link href={toAdminHref(`/admin/pages/${row.slug}`)} className="font-medium text-slate-900 hover:underline">
+              <Link href={toAdminHref(`/admin/pages/${row.slug}`)} className={rowLinkClass}>
                 {row.title}
               </Link>
             ),
