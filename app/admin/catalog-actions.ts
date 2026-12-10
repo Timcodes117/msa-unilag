@@ -40,7 +40,7 @@ import {
   upsertSponsor,
 } from "@/lib/data/store";
 import { slugify } from "@/lib/slug";
-import { toAdminHref } from "@/lib/urls";
+import { adminRedirectPath } from "@/lib/urls";
 import type {
   AcademicResource,
   AdminAccount,
@@ -89,7 +89,7 @@ export async function saveExecutive(
     await upsertExecutive(item);
     await recordActivity(`Saved executive: ${item.name}`, "leadership");
     updateTag("leadership");
-    redirect(toAdminHref(`/admin/leadership/${item.id}?saved=1`));
+    redirect(adminRedirectPath(`/admin/leadership/${item.id}?saved=1`));
   } catch (error) {
     return fail(error, "Could not save this executive.");
   }
@@ -100,7 +100,7 @@ export async function deleteExecutive(id: string) {
   await deleteExecutiveById(id);
   await recordActivity("Removed an executive", "leadership");
   updateTag("leadership");
-  redirect(toAdminHref("/admin/leadership"));
+  redirect(adminRedirectPath("/admin/leadership"));
 }
 
 export async function saveSettings(
@@ -136,7 +136,7 @@ export async function saveSettings(
     await recordActivity(`Updated session to ${item.currentSession}`, "settings");
     updateTag("settings");
     updateTag("leadership");
-    redirect(toAdminHref("/admin/settings?saved=1"));
+    redirect(adminRedirectPath("/admin/settings?saved=1"));
   } catch (error) {
     return fail(error, "Could not save settings.");
   }
@@ -168,7 +168,7 @@ export async function saveAssociation(
     await upsertAssociation(item);
     await recordActivity(`Saved association: ${item.name}`, "associations");
     updateTag("associations");
-    redirect(toAdminHref(`/admin/associations/${item.id}?saved=1`));
+    redirect(adminRedirectPath(`/admin/associations/${item.id}?saved=1`));
   } catch (error) {
     return fail(error, "Could not save this association.");
   }
@@ -179,7 +179,7 @@ export async function deleteAssociation(id: string) {
   await deleteAssociationById(id);
   await recordActivity("Removed an association", "associations");
   updateTag("associations");
-  redirect(toAdminHref("/admin/associations"));
+  redirect(adminRedirectPath("/admin/associations"));
 }
 
 export async function saveInfoPage(
@@ -202,7 +202,7 @@ export async function saveInfoPage(
     await upsertInfoPage(item);
     await recordActivity(`Updated ${item.title}`, "pages");
     updateTag(`page:${slug}`);
-    redirect(toAdminHref(`/admin/pages/${slug}?saved=1`));
+    redirect(adminRedirectPath(`/admin/pages/${slug}?saved=1`));
   } catch (error) {
     return fail(error, "Could not save this page.");
   }
@@ -235,7 +235,7 @@ export async function saveSponsor(
     await upsertSponsor(item);
     await recordActivity(`${intent === "publish" ? "Published" : "Saved"} sponsor: ${item.name}`, "sponsors");
     updateTag("sponsors");
-    redirect(toAdminHref(`/admin/sponsors/${item.id}?saved=1`));
+    redirect(adminRedirectPath(`/admin/sponsors/${item.id}?saved=1`));
   } catch (error) {
     return fail(error, "Could not save this sponsor.");
   }
@@ -246,7 +246,7 @@ export async function deleteSponsor(id: string) {
   await deleteSponsorById(id);
   await recordActivity("Removed a sponsor", "sponsors");
   updateTag("sponsors");
-  redirect(toAdminHref("/admin/sponsors"));
+  redirect(adminRedirectPath("/admin/sponsors"));
 }
 
 function isDriveLink(value: string) {
@@ -295,7 +295,7 @@ export async function savePastQuestion(
     await upsertPastQuestion(item);
     await recordActivity(`${intent === "publish" ? "Published" : "Saved"} past question: ${item.courseCode}`, "past-questions");
     updateTag("past-questions");
-    redirect(toAdminHref(`/admin/past-questions/${item.id}?saved=1`));
+    redirect(adminRedirectPath(`/admin/past-questions/${item.id}?saved=1`));
   } catch (error) {
     return fail(error, "Could not save this past question.");
   }
@@ -306,7 +306,7 @@ export async function deletePastQuestion(id: string) {
   await deletePastQuestionById(id);
   await recordActivity("Removed a past question", "past-questions");
   updateTag("past-questions");
-  redirect(toAdminHref("/admin/past-questions"));
+  redirect(adminRedirectPath("/admin/past-questions"));
 }
 
 export async function saveAdminAccount(
@@ -339,7 +339,7 @@ export async function saveAdminAccount(
     }
     await upsertAdminAccount(item);
     await recordActivity(`Saved administrator: ${item.name}`, "users");
-    redirect(toAdminHref(`/admin/users/${item.id}?saved=1`));
+    redirect(adminRedirectPath(`/admin/users/${item.id}?saved=1`));
   } catch (error) {
     return fail(error, "Could not save this administrator.");
   }
@@ -352,7 +352,7 @@ export async function deleteAdminAccount(id: string) {
   }
   await deleteAdminAccountById(id);
   await recordActivity("Removed an administrator account", "users");
-  redirect(toAdminHref("/admin/users"));
+  redirect(adminRedirectPath("/admin/users"));
 }
 
 export async function saveAcademicResource(
@@ -389,7 +389,7 @@ export async function saveAcademicResource(
     await upsertAcademicResource(item);
     await recordActivity(`${intent === "publish" ? "Published" : "Saved"} academic resource: ${item.title}`, "resources");
     updateTag("academic-resources");
-    redirect(toAdminHref(`/admin/resources/${item.id}?saved=1`));
+    redirect(adminRedirectPath(`/admin/resources/${item.id}?saved=1`));
   } catch (error) {
     return fail(error, "Could not save this resource.");
   }
@@ -400,5 +400,5 @@ export async function deleteAcademicResource(id: string) {
   await deleteAcademicResourceById(id);
   await recordActivity("Removed an academic resource", "resources");
   updateTag("academic-resources");
-  redirect(toAdminHref("/admin/resources"));
+  redirect(adminRedirectPath("/admin/resources"));
 }

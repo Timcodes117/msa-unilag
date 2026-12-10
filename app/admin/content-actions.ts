@@ -26,7 +26,7 @@ import {
   upsertEvent,
 } from "@/lib/data/store";
 import { slugify } from "@/lib/slug";
-import { toAdminHref } from "@/lib/urls";
+import { adminRedirectPath } from "@/lib/urls";
 import type { Announcement, BlogPost, MsaEvent } from "@/lib/types";
 
 export type { ContentActionState };
@@ -105,7 +105,7 @@ export async function saveAnnouncement(
     await upsertAnnouncement(item);
     await recordActivity(`${intent === "publish" ? "Published" : "Saved"} news: ${item.title}`, "news");
     updateTag("announcements");
-    redirect(toAdminHref(`/admin/news/${item.id}?saved=1`));
+    redirect(adminRedirectPath(`/admin/news/${item.id}?saved=1`));
   } catch (error) {
     return fail(error, "Could not save this announcement.");
   }
@@ -145,7 +145,7 @@ export async function saveBlogPost(
     await upsertBlogPost(item);
     await recordActivity(`${intent === "publish" ? "Published" : "Saved"} blog: ${item.title}`, "blog");
     updateTag("blog");
-    redirect(toAdminHref(`/admin/blog/${item.id}?saved=1`));
+    redirect(adminRedirectPath(`/admin/blog/${item.id}?saved=1`));
   } catch (error) {
     return fail(error, "Could not save this post.");
   }
@@ -185,7 +185,7 @@ export async function saveEvent(
     await upsertEvent(item);
     await recordActivity(`${intent === "publish" ? "Published" : "Saved"} event: ${item.title}`, "events");
     updateTag("events");
-    redirect(toAdminHref(`/admin/events/${item.id}?saved=1`));
+    redirect(adminRedirectPath(`/admin/events/${item.id}?saved=1`));
   } catch (error) {
     return fail(error, "Could not save this event.");
   }
@@ -196,7 +196,7 @@ export async function deleteAnnouncement(id: string) {
   await deleteAnnouncementById(id);
   await recordActivity("Deleted a news item", "news");
   updateTag("announcements");
-  redirect(toAdminHref("/admin/news"));
+  redirect(adminRedirectPath("/admin/news"));
 }
 
 export async function deleteBlogPost(id: string) {
@@ -204,7 +204,7 @@ export async function deleteBlogPost(id: string) {
   await deleteBlogPostById(id);
   await recordActivity("Deleted a blog post", "blog");
   updateTag("blog");
-  redirect(toAdminHref("/admin/blog"));
+  redirect(adminRedirectPath("/admin/blog"));
 }
 
 export async function deleteEvent(id: string) {
@@ -212,5 +212,5 @@ export async function deleteEvent(id: string) {
   await deleteEventById(id);
   await recordActivity("Deleted an event", "events");
   updateTag("events");
-  redirect(toAdminHref("/admin/events"));
+  redirect(adminRedirectPath("/admin/events"));
 }

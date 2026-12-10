@@ -9,7 +9,7 @@ import { isMongoConfigured } from "@/integrations/mongodb/client";
 import { getAdminAccountById } from "@/lib/data/store";
 import type { AdminRole } from "@/lib/types";
 import { SESSION_COOKIE } from "./session-cookie";
-import { adminHomeHref, adminLoginHref } from "./urls";
+import { adminRedirectPath } from "./urls";
 
 /*
  * Admin sign-in. Each administrator signs in with a one-time code emailed to
@@ -123,14 +123,14 @@ export const getAdminSession = cache(async (): Promise<AdminSession | null> => {
 /** Call at the top of every admin page, data getter, and Server Action. */
 export async function requireAdmin() {
   const session = await getAdminSession();
-  if (!session) redirect(adminLoginHref());
+  if (!session) redirect(adminRedirectPath("/admin/login"));
   return session;
 }
 
 /** For pages and actions only super admins (or the shared password) may use. */
 export async function requireSuperAdmin() {
   const session = await requireAdmin();
-  if (session.role !== "super") redirect(`${adminHomeHref()}?denied=1`);
+  if (session.role !== "super") redirect(adminRedirectPath("/admin?denied=1"));
   return session;
 }
 

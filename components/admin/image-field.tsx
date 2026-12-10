@@ -11,11 +11,11 @@ export function ImageField({
   includeAlt = true,
 }: {
   purpose: "news" | "blog" | "events" | "leadership" | "gallery" | "sponsors" | "associations";
-  defaultUrl?: string;
-  defaultAlt?: string;
+  defaultUrl?: string | null;
+  defaultAlt?: string | null;
   includeAlt?: boolean;
 }) {
-  const [url, setUrl] = useState(defaultUrl);
+  const [url, setUrl] = useState(defaultUrl ?? "");
   const [error, setError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
 
@@ -62,7 +62,7 @@ export function ImageField({
       </Field>
       {includeAlt ? (
         <Field label="Image description">
-          <input name="imageAlt" defaultValue={defaultAlt} placeholder="What the image shows" className={fieldClass} />
+          <input name="imageAlt" defaultValue={defaultAlt ?? ""} placeholder="What the image shows" className={fieldClass} />
         </Field>
       ) : null}
       {uploading ? <p className="text-xs text-slate-500">Uploading…</p> : null}
