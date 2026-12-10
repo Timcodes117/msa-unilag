@@ -152,6 +152,39 @@ async function updateAcademicResourcesDecember2026() {
   });
 }
 
+/** The folders that the one faculty drive replaces, as they were seeded. */
+const OLD_RESOURCE_URLS: Record<string, string> = {
+  "resources-erhrm-all": "https://drive.google.com/drive/folders/1i1HrhOcMpivQyT4rSLlwyKGkll4NGE7r",
+  "resources-100": "https://drive.google.com/drive/folders/1xEC57kJrA2y-jGAD8YkxgDk3kt0vZa-Y",
+  "resources-200-first": "https://drive.google.com/drive/folders/11bTMElEpV5v5EQFc8p1Es_l2J6pgpUYt",
+  "resources-200-second": "https://drive.google.com/drive/folders/1gXqNxDPdhxnH-yt0Z5LLINgFugrSoKWP",
+  "resources-400-first": "https://drive.google.com/drive/folders/1X2jRbOntWeUvYk-g900zHVukML2JxKZ4",
+  "resources-400-second": "https://drive.google.com/drive/folders/1guI6AHobIJkGhQ4sbxCUKNdWg20jY7bo",
+  "resources-400-other": "https://drive.google.com/drive/folders/1W0Pqv_rIbYimQVMchpkBIfuzGILDQH2y",
+};
+
+/**
+ * All materials now live in one faculty drive, sorted by year, department, then materials and past
+ * questions. Points the faculty card at it, drops the old ERHRM folders it replaces, and adds a
+ * materials and a past-questions link per department and year. Rows an admin has changed are left alone.
+ */
+async function moveAcademicResourcesToFacultyDrive() {
+  await runOnce("2026-12-academic-resources-faculty-drive", async () => {
+    const col = (await getDb()).collection(ID_COLLECTIONS.academicResources);
+    for (const [id, url] of Object.entries(OLD_RESOURCE_URLS)) {
+      const seeded = source.academicResources.find((item) => item.id === id);
+      if (seeded) {
+        await col.updateOne({ id, url }, { $set: { url: seeded.url, title: seeded.title, description: seeded.description } });
+      } else {
+        await col.deleteOne({ id, url });
+      }
+    }
+    for (const item of source.academicResources.filter((resource) => resource.id.startsWith("drive-"))) {
+      if (!(await col.findOne({ id: item.id }))) await col.insertOne({ ...item });
+    }
+  });
+}
+
 async function moveGalleryIntoAlbums() {
   const db = await getDb();
   const albumsCol = db.collection(SLUG_COLLECTIONS.galleryAlbums);
@@ -265,6 +298,7 @@ async function prepareStore() {
   await seedIfEmpty(ID_COLLECTIONS.pastQuestions, source.pastQuestions);
   await seedIfEmpty(ID_COLLECTIONS.academicResources, source.academicResources);
   await updateAcademicResourcesDecember2026();
+  await moveAcademicResourcesToFacultyDrive();
   await seedIfEmpty(PAGES, source.infoPages);
 
   const settingsCol = db.collection(SETTINGS);

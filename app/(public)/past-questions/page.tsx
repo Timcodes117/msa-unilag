@@ -34,8 +34,8 @@ export default async function PastQuestionsPage() {
         <Section id="resources">
           <h2 className="font-display text-2xl font-medium tracking-tight">Academic resources</h2>
           <p className="mb-6 mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
-            Course outlines, slides and other study materials from each department, on Google Drive. They open in a new tab, and
-            no account is needed.
+            Course materials and past questions for every year and department, on Google Drive. They open in a new tab, and no
+            account is needed.
           </p>
           <AcademicResources resources={resources} departments={associations} />
         </Section>
@@ -98,9 +98,8 @@ export default async function PastQuestionsPage() {
             </Section>
           ))}
         </>
-      ) : (
+      ) : resources.length ? null : (
         <Section>
-          {resources.length ? <h2 className="mb-4 font-display text-2xl font-medium tracking-tight">Past papers</h2> : null}
           <EmptyState title="No past questions yet" />
         </Section>
       )}
