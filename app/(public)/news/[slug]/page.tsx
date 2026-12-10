@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { staticSlugParams } from "@/lib/slug";
 import { NewsThread, type FeedPost } from "@/components/news/social-feed";
-import { getAnnouncement, getAnnouncements, getNewsComments } from "@/lib/data/public";
+import { getAnnouncement, getAnnouncements, getNewsComments, getNewsLikeCounts } from "@/lib/data/public";
 
 export async function generateStaticParams() {
   return staticSlugParams((await getAnnouncements()).map((item) => item.slug));
@@ -43,7 +43,7 @@ async function Announcement({ params }: { params: PageProps<"/news/[slug]">["par
   const slug = (await params).slug;
   const item = await getAnnouncement(slug);
   if (!item) notFound();
-  const comments = await getNewsComments(slug);
+  const [comments, likeCounts] = await Promise.all([getNewsComments(slug), getNewsLikeCounts()]);
 
   const post: FeedPost = {
     slug: item.slug,
@@ -57,6 +57,7 @@ async function Announcement({ params }: { params: PageProps<"/news/[slug]">["par
       : undefined,
     links: item.links,
     commentCount: comments.length,
+    likeCount: likeCounts[item.slug] ?? 0,
   };
 
   return <NewsThread post={post} comments={comments} />;

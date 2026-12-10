@@ -45,7 +45,12 @@ const toolSlides: HeroSlide[] = [
     title: "Leadership",
     subtitle: "Meet the current executives",
     watermark: "LEADERSHIP",
-    accent: { src: "/associationcrest.png", alt: "MSA association crest" },
+    accent: {
+      src: "/associationcrest.png",
+      alt: "MSA association crest",
+      // Wide artwork: a 3:2 frame centred on the card's right side, so it sits inside the card.
+      className: "pointer-events-none absolute right-[12%] top-1/2 z-10 aspect-[3/2] w-[46%] -translate-y-1/2 sm:right-[9%] sm:w-[42%] lg:right-[3%] lg:w-[32%]",
+    },
   },
 ];
 
