@@ -185,6 +185,23 @@ async function moveAcademicResourcesToFacultyDrive() {
   });
 }
 
+/**
+ * The site's first build seeded the faculty card as "resources-all", an id the update above does not
+ * know, so live data kept pointing it at the old drive (now BSA's). Leaves it alone if an admin changed its link.
+ */
+async function pointFirstFacultyCardAtFacultyDrive() {
+  await runOnce("2026-12-academic-resources-faculty-drive-first-card", async () => {
+    const general = source.academicResources.find((item) => item.id === "resources-erhrm-all");
+    if (!general) return;
+    await (await getDb())
+      .collection(ID_COLLECTIONS.academicResources)
+      .updateOne(
+        { id: "resources-all", url: OLD_RESOURCE_URLS["resources-erhrm-all"] },
+        { $set: { url: general.url, title: general.title, description: general.description } },
+      );
+  });
+}
+
 async function moveGalleryIntoAlbums() {
   const db = await getDb();
   const albumsCol = db.collection(SLUG_COLLECTIONS.galleryAlbums);
@@ -299,6 +316,7 @@ async function prepareStore() {
   await seedIfEmpty(ID_COLLECTIONS.academicResources, source.academicResources);
   await updateAcademicResourcesDecember2026();
   await moveAcademicResourcesToFacultyDrive();
+  await pointFirstFacultyCardAtFacultyDrive();
   await seedIfEmpty(PAGES, source.infoPages);
 
   const settingsCol = db.collection(SETTINGS);
