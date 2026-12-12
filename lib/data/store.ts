@@ -206,6 +206,27 @@ async function pointFirstFacultyCardAtFacultyDrive() {
   });
 }
 
+/**
+ * Levels (and missing departments) for the executives, as the president listed them in December 2026.
+ * Only fills fields that are still empty, so anything an admin has already set is kept.
+ */
+async function fillExecutiveLevelsDecember2026() {
+  await runOnce("2026-12-executive-levels", async () => {
+    const col = (await getDb()).collection(ID_COLLECTIONS.executives);
+    for (const exec of source.executives) {
+      if (exec.levelOverride) {
+        await col.updateOne(
+          { id: exec.id, levelOverride: { $in: [null, 0] }, admissionSession: { $in: [null, ""] } },
+          { $set: { levelOverride: exec.levelOverride } },
+        );
+      }
+      if (exec.department) {
+        await col.updateOne({ id: exec.id, department: { $in: [null, ""] } }, { $set: { department: exec.department } });
+      }
+    }
+  });
+}
+
 async function moveGalleryIntoAlbums() {
   const db = await getDb();
   const albumsCol = db.collection(SLUG_COLLECTIONS.galleryAlbums);
@@ -313,6 +334,7 @@ async function prepareStore() {
   await seedIfEmpty(SLUG_COLLECTIONS.events, source.events);
   await seedIfEmpty(SLUG_COLLECTIONS.associations, source.associations);
   await seedIfEmpty(ID_COLLECTIONS.executives, source.executives);
+  await fillExecutiveLevelsDecember2026();
   await seedIfEmpty(SLUG_COLLECTIONS.galleryAlbums, source.galleryAlbums);
   await seedIfEmpty(ID_COLLECTIONS.galleryItems, source.galleryItems);
   await seedIfEmpty(ID_COLLECTIONS.sponsors, source.sponsors);
