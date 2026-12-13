@@ -227,6 +227,16 @@ async function fillExecutiveLevelsDecember2026() {
   });
 }
 
+/** FINSA's year folders joined the faculty drive in December 2026. Adds only those, so a link an admin deleted stays deleted. */
+async function addNewFacultyDriveFolders() {
+  await runOnce("2026-12-academic-resources-finsa", async () => {
+    const col = (await getDb()).collection(ID_COLLECTIONS.academicResources);
+    for (const item of source.academicResources.filter((resource) => /^drive-\d+-finsa-/.test(resource.id))) {
+      if (!(await col.findOne({ id: item.id }))) await col.insertOne({ ...item });
+    }
+  });
+}
+
 async function moveGalleryIntoAlbums() {
   const db = await getDb();
   const albumsCol = db.collection(SLUG_COLLECTIONS.galleryAlbums);
@@ -343,6 +353,7 @@ async function prepareStore() {
   await updateAcademicResourcesDecember2026();
   await moveAcademicResourcesToFacultyDrive();
   await pointFirstFacultyCardAtFacultyDrive();
+  await addNewFacultyDriveFolders();
   await seedIfEmpty(PAGES, source.infoPages);
 
   const settingsCol = db.collection(SETTINGS);
